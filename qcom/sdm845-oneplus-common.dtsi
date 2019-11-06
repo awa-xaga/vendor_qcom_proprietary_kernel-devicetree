@@ -21,12 +21,14 @@
 #include "pm8998.dtsi"
 #include "pmi8998.dtsi"
 #include "sdm845-camera.dtsi"
+#include "sdm845-oneplus-vidc.dtsi"
 
 /delete-node/ &rmtfs_mem;
 /delete-node/ &cdsp_mem;
 /delete-node/ &mba_region;
 /delete-node/ &slpi_mem;
 /delete-node/ &spss_mem;
+/delete-node/ &venus;
 
 / {
 	aliases {
