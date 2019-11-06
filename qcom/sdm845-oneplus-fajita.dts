@@ -72,7 +72,7 @@
  * the same reset (gpio35) and IRQ (gpio121) lines; fingerprint_detect's
  * fp_version export gates the sensor probes so only one binds.
  */
-/ {
+&soc {
 	fingerprint_detect: fingerprint_detect {
 		compatible = "oneplus,fpdetect";
 		fp-gpio-id0 = <&tlmm 91 0>;
