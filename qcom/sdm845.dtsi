@@ -5148,6 +5148,10 @@
 				compatible = "qcom,bcm-voter";
 			};
 
+			system_pm {
+				compatible = "qcom,system-pm";
+			};
+
 			rpmhcc: clock-controller {
 				compatible = "qcom,sdm845-rpmh-clk";
 				#clock-cells = <1>;
