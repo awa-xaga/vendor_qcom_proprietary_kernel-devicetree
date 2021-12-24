@@ -1,244 +1,86 @@
 // SPDX-License-Identifier: GPL-2.0
 /*
- * OnePlus 6T (fajita) audio description.
+ * OnePlus 6/6T (enchilada/fajita) legacy SDM845 audio stack integration.
  *
- * The WCD9341 codec hangs off the SDM845 SLIMbus controller (slim@171c0000)
- * and owns the headset/earpiece/microphone paths.  The board speakers are
- * driven by an external NXP TFA9894 smart PA on QUPv3 SE4 I2C, connected to
- * the quaternary MI2S port and handled by the imported NXP TFA98xx driver
- * (CONFIG_SND_SOC_TFA98XX).
- *
- * Register, address, GPIO, supply and clock values come from the SDM845 4.19
- * OnePlus hardware description (fajita.dtsi, sdm845-audio.dtsi and
- * sdm845-audio-overlay.dtsi).  The card is described with the generic
- * "qcom,sdm845-sndcard" ASoC machine driver and q6asm/q6afe DAI links that
- * exist on this kernel, instead of the 4.19 "snd-tavil" platform/CPU tables.
+ * The WCD9341 codec is a SLIMbus device enumerated by the 5.15 SLIMbus core,
+ * while the audio drivers come from the Sony SDM845 5.4 techpack audio stack.
+ * The codec properties and child nodes below therefore live on the generic
+ * SLIMbus codec node (&wcd9340), which is the parent device of the legacy
+ * tavil_codec MFD cell.
  */
 
-#include <dt-bindings/sound/qcom,q6afe.h>
-#include <dt-bindings/sound/qcom,q6asm.h>
+#include "sdm845-audio.dtsi"
 
-&q6afedai {
-	qi2s@22 {
-		reg = <22>;
-		qcom,sd-lines = <1>;
-	};
+&snd_934x {
+	qcom,msm-mbhc-hphl-swh = <1>;
+	qcom,msm-mbhc-gnd-swh = <1>;
+	qcom,msm-mbhc-hs-mic-max-threshold-mv = <1700>;
+	qcom,msm-mbhc-hs-mic-min-threshold-mv = <50>;
+	qcom,msm-mbhc-usbc-audio-supported = <1>;
+	fsa4480-i2c-handle = <&fsa4480>;
 
-	qi2s@23 {
-		reg = <23>;
-		qcom,sd-lines = <0>;
-	};
-};
+	qcom,hph-en0-gpio = <&tavil_hph_en0>;
+	qcom,hph-en1-gpio = <&tavil_hph_en1>;
+	qcom,hph-gpio-en0 = <&tavil_hph_en0>;
+	qcom,hph-gpio-en1 = <&tavil_hph_en1>;
+	qcom,tavil-mclk-clk-freq = <9600000>;
 
-&q6asmdai {
-	dai@0 {
-		reg = <0>;
-	};
+	asoc-codec = <&stub_codec>, <&wcd9340>;
+	asoc-codec-names = "msm-stub-codec.1", "tavil_codec";
 
-	dai@1 {
-		reg = <1>;
-	};
+	qcom,msm_audio_ssr_devs = <&audio_apr>, <&q6core>, <&wcd9340>;
+	qcom,wsa-max-devs = <0>;
 
-	dai@2 {
-		reg = <2>;
-	};
-
-	dai@3 {
-		reg = <3>;
-	};
-
-	dai@4 {
-		reg = <4>;
-	};
-
-	dai@5 {
-		reg = <5>;
-	};
-
-	dai@6 {
-		reg = <6>;
-	};
-
-	dai@7 {
-		reg = <7>;
-	};
-};
-
-&sound {
-	compatible = "qcom,sdm845-sndcard";
-	model = "sdm845-tavil-hdk-snd-card";
-
-	pinctrl-names = "default";
-	pinctrl-0 = <&quat_mi2s_active
-		     &quat_mi2s_sd0_active
+	qcom,usbc-analog-en2-gpio = <&tlmm 51 0>;
+	pinctrl-names = "quat_mi2s_disable", "quat_mi2s_enable",
+			"quat_tdm_disable", "quat_tdm_enable",
+			"aud_active", "aud_sleep";
+	pinctrl-0 = <&quat_mi2s_sleep &quat_mi2s_sd0_sleep
+		     &quat_mi2s_sd1_sleep>;
+	pinctrl-1 = <&quat_mi2s_active &quat_mi2s_sd0_active
 		     &quat_mi2s_sd1_active>;
-
-	audio-routing =
-		"RX_BIAS", "MCLK",
-		"AMIC1", "MIC BIAS1",
-		"AMIC2", "MIC BIAS2",
-		"AMIC3", "MIC BIAS2",
-		"AMIC4", "MIC BIAS3",
-		"AMIC5", "MIC BIAS4",
-		"DMIC0", "MIC BIAS1",
-		"DMIC1", "MIC BIAS1",
-		"DMIC2", "MIC BIAS3",
-		"DMIC3", "MIC BIAS3",
-		"DMIC4", "MIC BIAS4",
-		"DMIC5", "MIC BIAS4",
-		"MM_DL1", "MultiMedia1 Playback",
-		"MM_DL2", "MultiMedia2 Playback",
-		"MM_DL3", "MultiMedia3 Playback",
-		"MM_DL4", "MultiMedia4 Playback",
-		"MM_DL5", "MultiMedia5 Playback",
-		"MM_DL8", "MultiMedia8 Playback",
-		"MultiMedia1 Capture", "MM_UL1",
-		"MultiMedia2 Capture", "MM_UL2",
-		"MultiMedia3 Capture", "MM_UL3",
-		"MultiMedia5 Capture", "MM_UL5",
-		"MultiMedia8 Capture", "MM_UL8";
-
-	mm1-dai-link {
-		link-name = "MultiMedia1";
-
-		cpu {
-			sound-dai = <&q6asmdai MSM_FRONTEND_DAI_MULTIMEDIA1>;
-		};
-	};
-
-	mm2-dai-link {
-		link-name = "MultiMedia2";
-
-		cpu {
-			sound-dai = <&q6asmdai MSM_FRONTEND_DAI_MULTIMEDIA2>;
-		};
-	};
-
-	mm3-dai-link {
-		link-name = "MultiMedia3";
-
-		cpu {
-			sound-dai = <&q6asmdai MSM_FRONTEND_DAI_MULTIMEDIA3>;
-		};
-	};
-
-	mm4-dai-link {
-		link-name = "MultiMedia4";
-
-		cpu {
-			sound-dai = <&q6asmdai MSM_FRONTEND_DAI_MULTIMEDIA4>;
-		};
-	};
-
-	mm5-dai-link {
-		link-name = "LowLatency";
-		qcom,pcm-id = <13>;
-
-		cpu {
-			sound-dai = <&q6asmdai MSM_FRONTEND_DAI_MULTIMEDIA5>;
-		};
-	};
-
-	mm8-dai-link {
-		link-name = "ULL";
-		qcom,pcm-id = <17>;
-
-		cpu {
-			sound-dai = <&q6asmdai MSM_FRONTEND_DAI_MULTIMEDIA8>;
-		};
-	};
-
-	quat-mi2s-dai-link {
-		link-name = "Quaternary MI2S Playback";
-
-		cpu {
-			sound-dai = <&q6afedai QUATERNARY_MI2S_RX>;
-		};
-
-		platform {
-			sound-dai = <&q6routing>;
-		};
-
-		codec {
-			sound-dai = <&speaker_amp>;
-		};
-	};
-
-	quat-mi2s-cap-dai-link {
-		link-name = "Quaternary MI2S Capture";
-
-		cpu {
-			sound-dai = <&q6afedai QUATERNARY_MI2S_TX>;
-		};
-
-		platform {
-			sound-dai = <&q6routing>;
-		};
-
-		codec {
-			sound-dai = <&speaker_amp>;
-		};
-	};
-
-	slim-dai-link {
-		link-name = "SLIM Playback";
-
-		cpu {
-			sound-dai = <&q6afedai SLIMBUS_0_RX>;
-		};
-
-		platform {
-			sound-dai = <&q6routing>;
-		};
-
-		codec {
-			sound-dai = <&wcd9340 0>;
-		};
-	};
-
-	slimcap-dai-link {
-		link-name = "SLIM Capture";
-
-		cpu {
-			sound-dai = <&q6afedai SLIMBUS_0_TX>;
-		};
-
-		platform {
-			sound-dai = <&q6routing>;
-		};
-
-		codec {
-			sound-dai = <&wcd9340 1>;
-		};
-	};
+	pinctrl-2 = <&quat_mi2s_sleep &quat_mi2s_sd0_sleep
+		     &quat_mi2s_sd1_sleep>;
+	pinctrl-3 = <&quat_mi2s_active &quat_mi2s_sd0_active
+		     &quat_mi2s_sd1_active>;
+	pinctrl-4 = <&wcd_usbc_analog_en2_active>;
+	pinctrl-5 = <&wcd_usbc_analog_en2_idle>;
 };
 
-/*
- * The interrupt line and the reset line of the codec were fixed up in the
- * 4.19 board data (tlmm 54 and 64).  The base sdm845.dtsi codec node already
- * carries the SLIMbus address, the interrupt and the micbias voltages; add
- * the extclk, reset and pm8998 SMPS4 supplies that the 5.15 MFD driver
- * requires.
- */
-&wcd9340 {
-	pinctrl-names = "default";
-	pinctrl-0 = <&wcd_intr_default>;
+&soc {
+	wcd9xxx_intc: wcd9xxx-irq {
+		status = "okay";
+		compatible = "qcom,wcd9xxx-irq";
+		interrupt-controller;
+		#interrupt-cells = <1>;
+		interrupt-parent = <&tlmm>;
+		qcom,gpio-connect = <&tlmm 54 0>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&wcd_intr_default>;
+	};
 
-	clock-names = "extclk";
-	clocks = <&rpmhcc RPMH_LN_BB_CLK2>;
+	clock_audio_lnbb: audio_ext_clk_lnbb {
+		status = "okay";
+		compatible = "qcom,audio-ref-clk";
+		qcom,codec-ext-clk-src = <1>;
+		clock-names = "osr_clk";
+		clocks = <&rpmhcc RPMH_LN_BB_CLK2>;
+		qcom,node_has_rpm_clock;
+		#clock-cells = <1>;
+	};
 
-	reset-gpios = <&tlmm 64 0>;
-
-	vdd-buck-supply = <&vreg_s4a_1p8>;
-	vdd-buck-sido-supply = <&vreg_s4a_1p8>;
-	vdd-tx-supply = <&vreg_s4a_1p8>;
-	vdd-rx-supply = <&vreg_s4a_1p8>;
-	vdd-io-supply = <&vreg_s4a_1p8>;
+	wcd_rst_gpio: msm_cdc_pinctrl@64 {
+		compatible = "qcom,msm-cdc-pinctrl";
+		qcom,cdc-rst-n-gpio = <&tlmm 64 0>;
+		pinctrl-names = "aud_active", "aud_sleep";
+		pinctrl-0 = <&cdc_reset_active>;
+		pinctrl-1 = <&cdc_reset_sleep>;
+	};
 };
 
 &tlmm {
 	wcd_intr_default: wcd-intr-default {
-		pinmux {
+		mux {
 			pins = "gpio54";
 			function = "gpio";
 		};
@@ -250,10 +92,206 @@
 			input-enable;
 		};
 	};
+
+	cdc_reset_sleep: cdc-reset-sleep {
+		mux {
+			pins = "gpio64";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio64";
+			drive-strength = <2>;
+			bias-disable;
+			output-low;
+		};
+	};
+
+	cdc_reset_active: cdc-reset-active {
+		mux {
+			pins = "gpio64";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio64";
+			drive-strength = <8>;
+			bias-pull-down;
+			output-high;
+		};
+	};
+
+	wcd_usbc_analog_en2_idle: wcd-usbc-analog-en2-idle {
+		mux {
+			pins = "gpio51";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio51";
+			drive-strength = <2>;
+			bias-pull-down;
+			output-low;
+		};
+	};
+
+	wcd_usbc_analog_en2_active: wcd-usbc-analog-en2-active {
+		mux {
+			pins = "gpio51";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio51";
+			drive-strength = <2>;
+			bias-disable;
+			output-high;
+		};
+	};
 };
 
-/*
- * The board speaker amplifier differs between enchilada (MAX98927) and
- * fajita (TFA9894), so each board describes its own speaker_amp node on
- * QUPv3 SE4 I2C.
- */
+&wcd9340 {
+	/delete-property/ interrupts-extended;
+	interrupt-parent = <&wcd9xxx_intc>;
+	interrupts = <0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16
+		      17 18 19 20 21 22 23 24 25 26 27 28 29 30 31>;
+
+	clocks = <&clock_audio_lnbb 0>;
+	clock-names = "wcd_clk";
+
+	qcom,wcd-rst-gpio-node = <&wcd_rst_gpio>;
+
+	cdc-vdd-buck-supply = <&vreg_s4a_1p8>;
+	qcom,cdc-vdd-buck-voltage = <1800000 1800000>;
+	qcom,cdc-vdd-buck-current = <650000>;
+
+	cdc-buck-sido-supply = <&vreg_s4a_1p8>;
+	qcom,cdc-buck-sido-voltage = <1800000 1800000>;
+	qcom,cdc-buck-sido-current = <250000>;
+
+	cdc-vdd-tx-h-supply = <&vreg_s4a_1p8>;
+	qcom,cdc-vdd-tx-h-voltage = <1800000 1800000>;
+	qcom,cdc-vdd-tx-h-current = <25000>;
+
+	cdc-vdd-rx-h-supply = <&vreg_s4a_1p8>;
+	qcom,cdc-vdd-rx-h-voltage = <1800000 1800000>;
+	qcom,cdc-vdd-rx-h-current = <25000>;
+
+	cdc-vddpx-1-supply = <&vreg_s4a_1p8>;
+	qcom,cdc-vddpx-1-voltage = <1800000 1800000>;
+	qcom,cdc-vddpx-1-current = <10000>;
+
+	qcom,cdc-static-supplies = "cdc-vdd-buck",
+				   "cdc-buck-sido",
+				   "cdc-vdd-tx-h",
+				   "cdc-vdd-rx-h",
+				   "cdc-vddpx-1";
+
+	qcom,cdc-micbias1-mv = <1800>;
+	qcom,cdc-micbias2-mv = <1800>;
+	qcom,cdc-micbias3-mv = <1800>;
+	qcom,cdc-micbias4-mv = <1800>;
+
+	qcom,cdc-mclk-clk-rate = <9600000>;
+	qcom,cdc-slim-ifd = "tavil-slim-ifd";
+	qcom,cdc-slim-ifd-elemental-addr = [00 00 50 02 17 02];
+	qcom,cdc-dmic-sample-rate = <4800000>;
+	qcom,cdc-mad-dmic-rate = <600000>;
+	qcom,wdsp-cmpnt-dev-name = "tavil_codec";
+
+	wcd: wcd_pinctrl@5 {
+		compatible = "qcom,wcd-pinctrl";
+		qcom,gpios-count = <5>;
+		gpio-controller;
+		#gpio-cells = <2>;
+
+		us_euro_sw_wcd_active: us_euro_sw_wcd_active {
+			mux {
+				pins = "gpio1";
+			};
+
+			config {
+				pins = "gpio1";
+				output-high;
+			};
+		};
+
+		us_euro_sw_wcd_sleep: us_euro_sw_wcd_sleep {
+			mux {
+				pins = "gpio1";
+			};
+
+			config {
+				pins = "gpio1";
+				output-low;
+			};
+		};
+
+		hph_en0_wcd_active: hph_en0_wcd_active {
+			mux {
+				pins = "gpio4";
+			};
+
+			config {
+				pins = "gpio4";
+				output-high;
+			};
+		};
+
+		hph_en0_wcd_sleep: hph_en0_wcd_sleep {
+			mux {
+				pins = "gpio4";
+			};
+
+			config {
+				pins = "gpio4";
+				output-low;
+			};
+		};
+
+		hph_en1_wcd_active: hph_en1_wcd_active {
+			mux {
+				pins = "gpio5";
+			};
+
+			config {
+				pins = "gpio5";
+				output-high;
+			};
+		};
+
+		hph_en1_wcd_sleep: hph_en1_wcd_sleep {
+			mux {
+				pins = "gpio5";
+			};
+
+			config {
+				pins = "gpio5";
+				output-low;
+			};
+		};
+	};
+
+	tavil_us_euro_sw: msm_cdc_pinctrl_us_euro_sw {
+		compatible = "qcom,msm-cdc-pinctrl";
+		pinctrl-names = "aud_active", "aud_sleep";
+		pinctrl-0 = <&us_euro_sw_wcd_active>;
+		pinctrl-1 = <&us_euro_sw_wcd_sleep>;
+	};
+
+	tavil_hph_en0: msm_cdc_pinctrl_hph_en0 {
+		compatible = "qcom,msm-cdc-pinctrl";
+		#gpio-cells = <0>;
+		pinctrl-names = "aud_active", "aud_sleep";
+		pinctrl-0 = <&hph_en0_wcd_active>;
+		pinctrl-1 = <&hph_en0_wcd_sleep>;
+	};
+
+	tavil_hph_en1: msm_cdc_pinctrl_hph_en1 {
+		compatible = "qcom,msm-cdc-pinctrl";
+		#gpio-cells = <0>;
+		pinctrl-names = "aud_active", "aud_sleep";
+		pinctrl-0 = <&hph_en1_wcd_active>;
+		pinctrl-1 = <&hph_en1_wcd_sleep>;
+	};
+};
