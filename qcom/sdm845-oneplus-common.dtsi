@@ -76,6 +76,32 @@
 		memory-region = <&fastrpc_mem>;
 	};
 
+	/*
+	 * OnePlus 6 uses the userspace QTI Bluetooth HCI transport on
+	 * /dev/ttyHS0 and the 4.19 bluetooth-power ioctl ABI on /dev/btpower
+	 * for WCN3990 power sequencing.  Do not bind the kernel hci_qca
+	 * serdev driver to uart6.
+	 */
+	bt_wcn3990: bt-wcn3990 {
+		compatible = "qca,wcn3990";
+
+		qca,bt-vdd-io-supply = <&vreg_s4a_1p8>;
+		qca,bt-vdd-io-voltage-level = <1800000 1800000>;
+		qca,bt-vdd-io-current-level = <15000>;
+
+		qca,bt-vdd-xtal-supply = <&vreg_l7a_1p8>;
+		qca,bt-vdd-xtal-voltage-level = <1800000 1800000>;
+		qca,bt-vdd-xtal-current-level = <80000>;
+
+		qca,bt-vdd-core-supply = <&vreg_l17a_1p3>;
+		qca,bt-vdd-core-voltage-level = <1304000 1304000>;
+		qca,bt-vdd-core-current-level = <300000>;
+
+		qca,bt-vdd-pa-supply = <&vreg_l25a_3p3>;
+		qca,bt-vdd-pa-voltage-level = <3312000 3312000>;
+		qca,bt-vdd-pa-current-level = <450000>;
+	};
+
 	qcom,msm_fastrpc {
 		compatible = "qcom,msm-fastrpc-compute";
 		qcom,rpc-latency-us = <611>;
@@ -864,22 +890,6 @@
 
 &uart6 {
 	status = "okay";
-
-	bluetooth {
-		compatible = "qcom,wcn3990-bt";
-
-		/*
-		 * This path is relative to the qca/
-		 * subdir under lib/firmware.
-		 */
-		firmware-name = "crnv21.bin";
-
-		vddio-supply = <&vreg_s4a_1p8>;
-		vddxo-supply = <&vreg_l7a_1p8>;
-		vddrf-supply = <&vreg_l17a_1p3>;
-		vddch0-supply = <&vreg_l25a_3p3>;
-		max-speed = <3200000>;
-	};
 };
 
 &uart9 {
