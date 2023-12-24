@@ -489,8 +489,8 @@
 		cam_vaf-supply = <&vreg_l21a_2p85>;
 		regulator-names = "cam_vaf";
 		rgltr-cntrl-support;
-		rgltr-min-voltage = <2850000>;
-		rgltr-max-voltage = <2850000>;
+		rgltr-min-voltage = <2848000>;
+		rgltr-max-voltage = <2848000>;
 		rgltr-load-current = <500000>;
 		gpio-no-mux = <0>;
 		gpios = <&tlmm 40 0>;
