@@ -5216,6 +5216,7 @@
 			reg = <0 0x17a00000 0 0x10000>,     /* GICD */
 			      <0 0x17a60000 0 0x100000>;    /* GICR * 8 */
 			interrupts = <GIC_PPI 9 IRQ_TYPE_LEVEL_HIGH>;
+			ignored-save-restore-irqs = <38>;
 
 			msi-controller@17a40000 {
 				compatible = "arm,gic-v3-its";
@@ -5942,3 +5943,5 @@
 		};
 	};
 };
+
+#include "sdm845-pm.dtsi"
