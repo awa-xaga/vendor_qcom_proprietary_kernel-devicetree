@@ -146,3 +146,112 @@
 &wcd9340 {
 	qcom,cdc-micbias2-mv = <2700>;
 };
+
+/*
+ * PMI8998 LPG (Light Pulse Generator) and tri-LED notification light.
+ * The PMI8998 LPG channels feed the RGB tri-LED through the PWM framework;
+ * the tri-led driver uses the on-PMIC LUT for hardware breathing patterns.
+ */
+&pmi8998_lsid1 {
+	pmi8998_lpg: qcom,pwms@b100 {
+		compatible = "qcom,pwm-lpg";
+		reg = <0xb100>, <0xb000>;
+		reg-names = "lpg-base", "lut-base";
+		#pwm-cells = <2>;
+		qcom,num-lpg-channels = <6>;
+		qcom,lut-patterns = <0 10 20 30 40 50 60 70 80 90 100
+				     90 80 70 60 50 40 30 20 10 0>;
+
+		lpg1 {
+			qcom,lpg-chan-id = <1>;
+			qcom,ramp-step-ms = <100>;
+			qcom,ramp-pause-hi-count = <2>;
+			qcom,ramp-pause-lo-count = <2>;
+			qcom,ramp-low-index = <0>;
+			qcom,ramp-high-index = <20>;
+			qcom,ramp-from-low-to-high;
+			qcom,ramp-pattern-repeat;
+		};
+
+		lpg2 {
+			qcom,lpg-chan-id = <2>;
+			qcom,ramp-step-ms = <100>;
+			qcom,ramp-pause-hi-count = <2>;
+			qcom,ramp-pause-lo-count = <2>;
+			qcom,ramp-low-index = <0>;
+			qcom,ramp-high-index = <20>;
+			qcom,ramp-from-low-to-high;
+			qcom,ramp-pattern-repeat;
+		};
+
+		lpg3 {
+			qcom,lpg-chan-id = <3>;
+			qcom,ramp-step-ms = <100>;
+			qcom,ramp-pause-hi-count = <2>;
+			qcom,ramp-pause-lo-count = <2>;
+			qcom,ramp-low-index = <0>;
+			qcom,ramp-high-index = <20>;
+			qcom,ramp-from-low-to-high;
+			qcom,ramp-pattern-repeat;
+		};
+
+		lpg4 {
+			qcom,lpg-chan-id = <4>;
+			qcom,ramp-step-ms = <100>;
+			qcom,ramp-pause-hi-count = <2>;
+			qcom,ramp-pause-lo-count = <2>;
+			qcom,ramp-low-index = <0>;
+			qcom,ramp-high-index = <20>;
+			qcom,ramp-from-low-to-high;
+			qcom,ramp-pattern-repeat;
+		};
+
+		lpg5 {
+			qcom,lpg-chan-id = <5>;
+			qcom,ramp-step-ms = <100>;
+			qcom,ramp-pause-hi-count = <2>;
+			qcom,ramp-pause-lo-count = <2>;
+			qcom,ramp-low-index = <0>;
+			qcom,ramp-high-index = <20>;
+			qcom,ramp-from-low-to-high;
+			qcom,ramp-pattern-repeat;
+		};
+
+		lpg6 {
+			qcom,lpg-chan-id = <6>;
+			qcom,ramp-step-ms = <100>;
+			qcom,ramp-pause-hi-count = <2>;
+			qcom,ramp-pause-lo-count = <2>;
+			qcom,ramp-low-index = <0>;
+			qcom,ramp-high-index = <20>;
+			qcom,ramp-from-low-to-high;
+			qcom,ramp-pattern-repeat;
+		};
+	};
+
+	pmi8998_rgb_led: qcom,leds@d000 {
+		compatible = "qcom,tri-led";
+		reg = <0xd000 0x100>;
+
+		red {
+			label = "red";
+			pwms = <&pmi8998_lpg 4 1000000>;
+			led-sources = <0>;
+			linux,default-trigger = "timer";
+		};
+
+		green {
+			label = "green";
+			pwms = <&pmi8998_lpg 3 1000000>;
+			led-sources = <1>;
+			linux,default-trigger = "timer";
+		};
+
+		blue {
+			label = "blue";
+			pwms = <&pmi8998_lpg 2 1000000>;
+			led-sources = <2>;
+			linux,default-trigger = "timer";
+		};
+	};
+};
