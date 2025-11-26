@@ -885,6 +885,53 @@
 		qcom,iommu-vmid = <0xa>; /* VMID_CP_PIXEL */
 	};
 
+	mdss_rotator: qcom,mdss_rotator@ae00000 {
+		compatible = "qcom,sde_rotator";
+		reg = <0x0 0x0ae00000 0x0 0xac000>,
+		      <0x0 0x0aeb8000 0x0 0x3000>;
+		reg-names = "mdp_phys", "rot_vbif_phys";
+
+		#list-cells = <1>;
+
+		qcom,mdss-rot-mode = <1>;
+		qcom,mdss-highest-bank-bit = <2>;
+
+		/* Offline rotator QoS settings */
+		qcom,mdss-rot-vbif-qos-setting = <3 3 3 3 3 3 3 3>;
+		qcom,mdss-rot-vbif-memtype = <3 3>;
+		qcom,mdss-rot-cdp-setting = <1 1>;
+		qcom,mdss-rot-qos-lut = <0x0 0x0 0x0 0x0>;
+		qcom,mdss-rot-danger-lut = <0x0 0x0>;
+		qcom,mdss-rot-safe-lut = <0x0000ffff 0x0000ffff>;
+
+		/* Inline rotator QoS settings */
+		qcom,mdss-inline-rot-qos-lut = <0x44556677 0x00112233
+						 0x44556677 0x00112233>;
+		qcom,mdss-inline-rot-danger-lut = <0x0055aaff 0x0000ffff>;
+		qcom,mdss-inline-rot-safe-lut = <0x0000f000 0x0000ff00>;
+
+		qcom,mdss-rot-qos-cpu-mask = <0xf>;
+		qcom,mdss-rot-qos-cpu-dma-latency = <75>;
+		qcom,mdss-default-ot-rd-limit = <32>;
+		qcom,mdss-default-ot-wr-limit = <32>;
+		qcom,mdss-sbuf-headroom = <20>;
+	};
+
+	smmu_rot_unsec: qcom,smmu_rot_unsec_cb {
+		compatible = "qcom,smmu_sde_rot_unsec";
+		iommus = <&apps_smmu 0x1090 0x0>;
+		qcom,iommu-dma-addr-pool = <0x00020000 0xfffe0000>;
+		qcom,iommu-faults = "non-fatal";
+	};
+
+	smmu_rot_sec: qcom,smmu_rot_sec_cb {
+		compatible = "qcom,smmu_sde_rot_sec";
+		iommus = <&apps_smmu 0x1091 0x0>;
+		qcom,iommu-dma-addr-pool = <0x00020000 0xfffe0000>;
+		qcom,iommu-faults = "non-fatal";
+		qcom,iommu-vmid = <0xa>;
+	};
+
 	mdss_dsi0: qcom,mdss_dsi_ctrl0@ae94000 {
 		compatible = "qcom,dsi-ctrl-hw-v2.2";
 		label = "dsi-ctrl-0";
