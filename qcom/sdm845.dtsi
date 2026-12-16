@@ -18,11 +18,16 @@
 #include <dt-bindings/phy/phy-qcom-qusb2.h>
 #include <dt-bindings/power/qcom-rpmpd.h>
 #include <dt-bindings/reset/qcom,sdm845-aoss.h>
+#include <dt-bindings/regulator/qcom,rpmh-regulator-levels.h>
 #include <dt-bindings/reset/qcom,sdm845-pdc.h>
 #include <dt-bindings/soc/qcom,apr.h>
 #include <dt-bindings/soc/qcom,rpmh-rsc.h>
 #include <dt-bindings/clock/qcom,gcc-sdm845.h>
 #include <dt-bindings/thermal/thermal.h>
+
+#ifndef SDM845_SOC_NODE
+#define SDM845_SOC_NODE soc@0
+#endif
 
 / {
 	interrupt-parent = <&intc>;
@@ -119,8 +124,22 @@
 		};
 
 		qseecom_mem: memory@8ab00000 {
+			compatible = "shared-dma-pool";
 			reg = <0 0x8ab00000 0 0x1400000>;
 			no-map;
+		};
+
+		/*
+		 * TA image memory.  The 4.19 fajita description exposes this as
+		 * the QSEECOM TA ION heap; the 5.15 QSEECOM driver registers the
+		 * same reserved region with the TEE shared-memory bridge.
+		 */
+		qseecom_ta_mem: qseecom-ta-region {
+			compatible = "shared-dma-pool";
+			alloc-ranges = <0 0x00000000 0 0xffffffff>;
+			reusable;
+			alignment = <0 0x400000>;
+			size = <0 0x1000000>;
 		};
 
 		camera_mem: memory@8bf00000 {
@@ -199,6 +218,7 @@
 			capacity-dmips-mhz = <611>;
 			dynamic-power-coefficient = <154>;
 			qcom,freq-domain = <&cpufreq_hw 0>;
+			qcom,lmh-dcvs = <&lmh_dcvs0>;
 			operating-points-v2 = <&cpu0_opp_table>;
 			interconnects = <&gladiator_noc MASTER_APPSS_PROC 3 &mem_noc SLAVE_EBI1 3>,
 					<&osm_l3 MASTER_OSM_L3_APPS &osm_l3 SLAVE_OSM_L3>;
@@ -224,6 +244,7 @@
 			capacity-dmips-mhz = <611>;
 			dynamic-power-coefficient = <154>;
 			qcom,freq-domain = <&cpufreq_hw 0>;
+			qcom,lmh-dcvs = <&lmh_dcvs0>;
 			operating-points-v2 = <&cpu0_opp_table>;
 			interconnects = <&gladiator_noc MASTER_APPSS_PROC 3 &mem_noc SLAVE_EBI1 3>,
 					<&osm_l3 MASTER_OSM_L3_APPS &osm_l3 SLAVE_OSM_L3>;
@@ -246,6 +267,7 @@
 			capacity-dmips-mhz = <611>;
 			dynamic-power-coefficient = <154>;
 			qcom,freq-domain = <&cpufreq_hw 0>;
+			qcom,lmh-dcvs = <&lmh_dcvs0>;
 			operating-points-v2 = <&cpu0_opp_table>;
 			interconnects = <&gladiator_noc MASTER_APPSS_PROC 3 &mem_noc SLAVE_EBI1 3>,
 					<&osm_l3 MASTER_OSM_L3_APPS &osm_l3 SLAVE_OSM_L3>;
@@ -268,6 +290,7 @@
 			capacity-dmips-mhz = <611>;
 			dynamic-power-coefficient = <154>;
 			qcom,freq-domain = <&cpufreq_hw 0>;
+			qcom,lmh-dcvs = <&lmh_dcvs0>;
 			operating-points-v2 = <&cpu0_opp_table>;
 			interconnects = <&gladiator_noc MASTER_APPSS_PROC 3 &mem_noc SLAVE_EBI1 3>,
 					<&osm_l3 MASTER_OSM_L3_APPS &osm_l3 SLAVE_OSM_L3>;
@@ -290,6 +313,7 @@
 					   &CLUSTER_SLEEP_0>;
 			dynamic-power-coefficient = <442>;
 			qcom,freq-domain = <&cpufreq_hw 1>;
+			qcom,lmh-dcvs = <&lmh_dcvs1>;
 			operating-points-v2 = <&cpu4_opp_table>;
 			interconnects = <&gladiator_noc MASTER_APPSS_PROC 3 &mem_noc SLAVE_EBI1 3>,
 					<&osm_l3 MASTER_OSM_L3_APPS &osm_l3 SLAVE_OSM_L3>;
@@ -312,6 +336,7 @@
 					   &CLUSTER_SLEEP_0>;
 			dynamic-power-coefficient = <442>;
 			qcom,freq-domain = <&cpufreq_hw 1>;
+			qcom,lmh-dcvs = <&lmh_dcvs1>;
 			operating-points-v2 = <&cpu4_opp_table>;
 			interconnects = <&gladiator_noc MASTER_APPSS_PROC 3 &mem_noc SLAVE_EBI1 3>,
 					<&osm_l3 MASTER_OSM_L3_APPS &osm_l3 SLAVE_OSM_L3>;
@@ -334,6 +359,7 @@
 					   &CLUSTER_SLEEP_0>;
 			dynamic-power-coefficient = <442>;
 			qcom,freq-domain = <&cpufreq_hw 1>;
+			qcom,lmh-dcvs = <&lmh_dcvs1>;
 			operating-points-v2 = <&cpu4_opp_table>;
 			interconnects = <&gladiator_noc MASTER_APPSS_PROC 3 &mem_noc SLAVE_EBI1 3>,
 					<&osm_l3 MASTER_OSM_L3_APPS &osm_l3 SLAVE_OSM_L3>;
@@ -356,6 +382,7 @@
 					   &CLUSTER_SLEEP_0>;
 			dynamic-power-coefficient = <442>;
 			qcom,freq-domain = <&cpufreq_hw 1>;
+			qcom,lmh-dcvs = <&lmh_dcvs1>;
 			operating-points-v2 = <&cpu4_opp_table>;
 			interconnects = <&gladiator_noc MASTER_APPSS_PROC 3 &mem_noc SLAVE_EBI1 3>,
 					<&osm_l3 MASTER_OSM_L3_APPS &osm_l3 SLAVE_OSM_L3>;
@@ -829,24 +856,9 @@
 				};
 			};
 
-			fastrpc {
-				compatible = "qcom,fastrpc";
+			qcom,msm_fastrpc_rpmsg {
+				compatible = "qcom,msm-fastrpc-rpmsg";
 				qcom,glink-channels = "fastrpcglink-apps-dsp";
-				label = "adsp";
-				#address-cells = <1>;
-				#size-cells = <0>;
-
-				compute-cb@3 {
-					compatible = "qcom,fastrpc-compute-cb";
-					reg = <3>;
-					iommus = <&apps_smmu 0x1823 0x0>;
-				};
-
-				compute-cb@4 {
-					compatible = "qcom,fastrpc-compute-cb";
-					reg = <4>;
-					iommus = <&apps_smmu 0x1824 0x0>;
-				};
 			};
 		};
 	};
@@ -877,60 +889,42 @@
 			label = "turing";
 			qcom,remote-pid = <5>;
 			mboxes = <&apss_shared 4>;
-			fastrpc {
-				compatible = "qcom,fastrpc";
+			qcom,msm_fastrpc_rpmsg {
+				compatible = "qcom,msm-fastrpc-rpmsg";
 				qcom,glink-channels = "fastrpcglink-apps-dsp";
-				label = "cdsp";
-				#address-cells = <1>;
-				#size-cells = <0>;
+			};
+		};
+	};
 
-				compute-cb@1 {
-					compatible = "qcom,fastrpc-compute-cb";
-					reg = <1>;
-					iommus = <&apps_smmu 0x1401 0x30>;
-				};
+	slpi_pas: remoteproc-slpi {
+		compatible = "qcom,sdm845-slpi-pas";
 
-				compute-cb@2 {
-					compatible = "qcom,fastrpc-compute-cb";
-					reg = <2>;
-					iommus = <&apps_smmu 0x1402 0x30>;
-				};
+		interrupts-extended = <&intc GIC_SPI 494 IRQ_TYPE_EDGE_RISING>,
+				      <&slpi_smp2p_in 0 IRQ_TYPE_EDGE_RISING>,
+				      <&slpi_smp2p_in 1 IRQ_TYPE_EDGE_RISING>,
+				      <&slpi_smp2p_in 2 IRQ_TYPE_EDGE_RISING>,
+				      <&slpi_smp2p_in 3 IRQ_TYPE_EDGE_RISING>;
+		interrupt-names = "wdog", "fatal", "ready",
+				  "handover", "stop-ack";
 
-				compute-cb@3 {
-					compatible = "qcom,fastrpc-compute-cb";
-					reg = <3>;
-					iommus = <&apps_smmu 0x1403 0x30>;
-				};
+		clocks = <&rpmhcc RPMH_CXO_CLK>;
+		clock-names = "xo";
 
-				compute-cb@4 {
-					compatible = "qcom,fastrpc-compute-cb";
-					reg = <4>;
-					iommus = <&apps_smmu 0x1404 0x30>;
-				};
+		memory-region = <&slpi_mem>;
 
-				compute-cb@5 {
-					compatible = "qcom,fastrpc-compute-cb";
-					reg = <5>;
-					iommus = <&apps_smmu 0x1405 0x30>;
-				};
+		qcom,smem-states = <&slpi_smp2p_out 0>;
+		qcom,smem-state-names = "stop";
 
-				compute-cb@6 {
-					compatible = "qcom,fastrpc-compute-cb";
-					reg = <6>;
-					iommus = <&apps_smmu 0x1406 0x30>;
-				};
+		status = "disabled";
 
-				compute-cb@7 {
-					compatible = "qcom,fastrpc-compute-cb";
-					reg = <7>;
-					iommus = <&apps_smmu 0x1407 0x30>;
-				};
+		glink-edge {
+			interrupts = <GIC_SPI 170 IRQ_TYPE_EDGE_RISING>;
+			label = "dsps";
+			qcom,remote-pid = <3>;
+			mboxes = <&apss_shared 24>;
 
-				compute-cb@8 {
-					compatible = "qcom,fastrpc-compute-cb";
-					reg = <8>;
-					iommus = <&apps_smmu 0x1408 0x30>;
-				};
+			qrtr {
+				qcom,glink-channels = "IPCRTR";
 			};
 		};
 	};
@@ -1024,6 +1018,18 @@
 			interrupt-controller;
 			#interrupt-cells = <2>;
 		};
+
+		/*
+		 * WLAN firmware crash notifications.  The WCN3990 shares the
+		 * modem SMP2P block and publishes a "wlan" inbound entry (see
+		 * the 4.19 sdm845-smp2p.dtsi).  icnss2 looks the mapping child
+		 * up by name from the qcom,icnss node.
+		 */
+		smp2p_wlan_1_in: qcom,smp2p-wlan-1-in {
+			qcom,entry-name = "wlan";
+			interrupt-controller;
+			#interrupt-cells = <2>;
+		};
 	};
 
 	smp2p-slpi {
@@ -1044,6 +1050,40 @@
 			interrupt-controller;
 			#interrupt-cells = <2>;
 		};
+
+		/*
+		 * Sleep-state entries, ported from the 4.19
+		 * sdm845-smp2p.dtsi "qcom,smp2p-dsps" block.  The SLPI
+		 * (remote-pid 3) is the DSM/SEE that tracks the AP sleep
+		 * state, so the entries live on the same smp2p node.
+		 */
+		sleepstate_smp2p_out: sleepstate-out {
+			#address-cells = <0>;
+			qcom,entry-name = "sleepstate";
+			#qcom,smem-state-cells = <1>;
+		};
+
+		sleepstate_smp2p_in: qcom,sleepstate-in {
+			#address-cells = <0>;
+			qcom,entry-name = "sleepstate_see";
+			interrupt-controller;
+			#interrupt-cells = <2>;
+		};
+	};
+
+	qcom,smp2p_sleepstate {
+		compatible = "qcom,smp2p-sleepstate";
+		qcom,smem-states = <&sleepstate_smp2p_out 0>;
+		interrupt-parent = <&sleepstate_smp2p_in>;
+		interrupts = <0 IRQ_TYPE_LEVEL_HIGH>;
+		interrupt-names = "smp2p-sleepstate-in";
+	};
+
+	ssc: ssc {
+		compatible = "qcom,msm-ssc-sensors";
+		qcom,firmware-name = "slpi.mbn";
+		qcom,rproc-handle = <&slpi_pas>;
+		status = "disabled";
 	};
 
 	psci {
@@ -1051,7 +1091,7 @@
 		method = "smc";
 	};
 
-	soc: soc@0 {
+	soc: SDM845_SOC_NODE {
 		#address-cells = <2>;
 		#size-cells = <2>;
 		ranges = <0 0 0 0 0x10 0>;
@@ -1059,7 +1099,7 @@
 		compatible = "simple-bus";
 
 		gcc: clock-controller@100000 {
-			compatible = "qcom,gcc-sdm845";
+			compatible = "qcom,sdm845-gcc";
 			reg = <0 0x00100000 0 0x1f0000>;
 			clocks = <&rpmhcc RPMH_CXO_CLK>,
 				 <&rpmhcc RPMH_CXO_CLK_A>,
@@ -2193,6 +2233,7 @@
 			reg = <0 0x01380000 0 0x27200>;
 			#interconnect-cells = <2>;
 			qcom,bcm-voters = <&apps_bcm_voter>;
+			qcom,bcm-voter-names = "hlos";
 		};
 
 		dc_noc: interconnect@14e0000 {
@@ -2200,6 +2241,7 @@
 			reg = <0 0x014e0000 0 0x400>;
 			#interconnect-cells = <2>;
 			qcom,bcm-voters = <&apps_bcm_voter>;
+			qcom,bcm-voter-names = "hlos";
 		};
 
 		config_noc: interconnect@1500000 {
@@ -2207,6 +2249,7 @@
 			reg = <0 0x01500000 0 0x5080>;
 			#interconnect-cells = <2>;
 			qcom,bcm-voters = <&apps_bcm_voter>;
+			qcom,bcm-voter-names = "hlos";
 		};
 
 		system_noc: interconnect@1620000 {
@@ -2214,6 +2257,7 @@
 			reg = <0 0x01620000 0 0x18080>;
 			#interconnect-cells = <2>;
 			qcom,bcm-voters = <&apps_bcm_voter>;
+			qcom,bcm-voter-names = "hlos";
 		};
 
 		aggre1_noc: interconnect@16e0000 {
@@ -2221,6 +2265,7 @@
 			reg = <0 0x016e0000 0 0x15080>;
 			#interconnect-cells = <2>;
 			qcom,bcm-voters = <&apps_bcm_voter>;
+			qcom,bcm-voter-names = "hlos";
 		};
 
 		aggre2_noc: interconnect@1700000 {
@@ -2228,6 +2273,7 @@
 			reg = <0 0x01700000 0 0x1f300>;
 			#interconnect-cells = <2>;
 			qcom,bcm-voters = <&apps_bcm_voter>;
+			qcom,bcm-voter-names = "hlos";
 		};
 
 		mmss_noc: interconnect@1740000 {
@@ -2235,6 +2281,7 @@
 			reg = <0 0x01740000 0 0x1c100>;
 			#interconnect-cells = <2>;
 			qcom,bcm-voters = <&apps_bcm_voter>;
+			qcom,bcm-voter-names = "hlos";
 		};
 
 		ufs_mem_hc: ufshc@1d84000 {
@@ -2242,7 +2289,7 @@
 				     "jedec,ufs-2.0";
 			reg = <0 0x01d84000 0 0x2500>,
 			      <0 0x01d90000 0 0x8000>;
-			reg-names = "std", "ice";
+			reg-names = "std", "ufs_ice";
 			interrupts = <GIC_SPI 265 IRQ_TYPE_LEVEL_HIGH>;
 			phys = <&ufs_mem_phy_lanes>;
 			phy-names = "ufsphy";
@@ -2263,7 +2310,7 @@
 				"tx_lane0_sync_clk",
 				"rx_lane0_sync_clk",
 				"rx_lane1_sync_clk",
-				"ice_core_clk";
+				"core_clk_ice";
 			clocks =
 				<&gcc GCC_UFS_PHY_AXI_CLK>,
 				<&gcc GCC_AGGRE_UFS_PHY_AXI_CLK>,
@@ -3018,8 +3065,37 @@
 			};
 		};
 
+		gpu_cx_hw_ctrl: syscon@5091540 {
+			compatible = "syscon";
+			reg = <0 0x05091540 0 0x4>;
+		};
+
+		gpu_cx_gdsc: qcom,gdsc@509106c {
+			compatible = "qcom,gdsc";
+			reg = <0 0x0509106c 0 0x4>;
+			regulator-name = "gpu_cx_gdsc";
+			hw-ctrl-addr = <&gpu_cx_hw_ctrl>;
+			qcom,no-status-check-on-disable;
+			qcom,gds-timeout = <500>;
+			qcom,clk-dis-wait-val = <8>;
+			status = "okay";
+		};
+
+		gpu_gx_gdsc: qcom,gdsc@509100c {
+			compatible = "qcom,gdsc";
+			reg = <0 0x0509100c 0 0x4>;
+			regulator-name = "gpu_gx_gdsc";
+
+			clocks = <&gpucc GPU_CC_GX_GFX3D_CLK_SRC>;
+			clock-names = "core_root_clk";
+			qcom,force-enable-root-clk;
+
+			qcom,support-cfg-gdscr;
+			status = "okay";
+		};
+
 		gpucc: clock-controller@5090000 {
-			compatible = "qcom,sdm845-gpucc";
+			compatible = "qcom,gpucc-sdm845-v2", "qcom,sdm845-gpucc";
 			reg = <0 0x05090000 0 0x9000>;
 			#clock-cells = <1>;
 			#reset-cells = <1>;
@@ -3034,6 +3110,7 @@
 
 		stm@6002000 {
 			compatible = "arm,coresight-stm", "arm,primecell";
+			status = "disabled";
 			reg = <0 0x06002000 0 0x1000>,
 			      <0 0x16280000 0 0x180000>;
 			reg-names = "stm-base", "stm-stimulus-base";
@@ -3053,6 +3130,7 @@
 
 		funnel@6041000 {
 			compatible = "arm,coresight-dynamic-funnel", "arm,primecell";
+			status = "disabled";
 			reg = <0 0x06041000 0 0x1000>;
 
 			clocks = <&aoss_qmp>;
@@ -3082,6 +3160,7 @@
 
 		funnel@6043000 {
 			compatible = "arm,coresight-dynamic-funnel", "arm,primecell";
+			status = "disabled";
 			reg = <0 0x06043000 0 0x1000>;
 
 			clocks = <&aoss_qmp>;
@@ -3112,6 +3191,7 @@
 
 		funnel@6045000 {
 			compatible = "arm,coresight-dynamic-funnel", "arm,primecell";
+			status = "disabled";
 			reg = <0 0x06045000 0 0x1000>;
 
 			clocks = <&aoss_qmp>;
@@ -3149,6 +3229,7 @@
 
 		replicator@6046000 {
 			compatible = "arm,coresight-dynamic-replicator", "arm,primecell";
+			status = "disabled";
 			reg = <0 0x06046000 0 0x1000>;
 
 			clocks = <&aoss_qmp>;
@@ -3173,6 +3254,7 @@
 
 		etf@6047000 {
 			compatible = "arm,coresight-tmc", "arm,primecell";
+			status = "disabled";
 			reg = <0 0x06047000 0 0x1000>;
 
 			clocks = <&aoss_qmp>;
@@ -3203,6 +3285,7 @@
 
 		etr@6048000 {
 			compatible = "arm,coresight-tmc", "arm,primecell";
+			status = "disabled";
 			reg = <0 0x06048000 0 0x1000>;
 
 			clocks = <&aoss_qmp>;
@@ -3221,6 +3304,7 @@
 
 		etm@7040000 {
 			compatible = "arm,coresight-etm4x", "arm,primecell";
+			status = "disabled";
 			reg = <0 0x07040000 0 0x1000>;
 
 			cpu = <&CPU0>;
@@ -3241,6 +3325,7 @@
 
 		etm@7140000 {
 			compatible = "arm,coresight-etm4x", "arm,primecell";
+			status = "disabled";
 			reg = <0 0x07140000 0 0x1000>;
 
 			cpu = <&CPU1>;
@@ -3261,6 +3346,7 @@
 
 		etm@7240000 {
 			compatible = "arm,coresight-etm4x", "arm,primecell";
+			status = "disabled";
 			reg = <0 0x07240000 0 0x1000>;
 
 			cpu = <&CPU2>;
@@ -3281,6 +3367,7 @@
 
 		etm@7340000 {
 			compatible = "arm,coresight-etm4x", "arm,primecell";
+			status = "disabled";
 			reg = <0 0x07340000 0 0x1000>;
 
 			cpu = <&CPU3>;
@@ -3301,6 +3388,7 @@
 
 		etm@7440000 {
 			compatible = "arm,coresight-etm4x", "arm,primecell";
+			status = "disabled";
 			reg = <0 0x07440000 0 0x1000>;
 
 			cpu = <&CPU4>;
@@ -3321,6 +3409,7 @@
 
 		etm@7540000 {
 			compatible = "arm,coresight-etm4x", "arm,primecell";
+			status = "disabled";
 			reg = <0 0x07540000 0 0x1000>;
 
 			cpu = <&CPU5>;
@@ -3341,6 +3430,7 @@
 
 		etm@7640000 {
 			compatible = "arm,coresight-etm4x", "arm,primecell";
+			status = "disabled";
 			reg = <0 0x07640000 0 0x1000>;
 
 			cpu = <&CPU6>;
@@ -3361,6 +3451,7 @@
 
 		etm@7740000 {
 			compatible = "arm,coresight-etm4x", "arm,primecell";
+			status = "disabled";
 			reg = <0 0x07740000 0 0x1000>;
 
 			cpu = <&CPU7>;
@@ -3381,6 +3472,7 @@
 
 		funnel@7800000 { /* APSS Funnel */
 			compatible = "arm,coresight-dynamic-funnel", "arm,primecell";
+			status = "disabled";
 			reg = <0 0x07800000 0 0x1000>;
 
 			clocks = <&aoss_qmp>;
@@ -3467,6 +3559,7 @@
 
 		funnel@7810000 {
 			compatible = "arm,coresight-dynamic-funnel", "arm,primecell";
+			status = "disabled";
 			reg = <0 0x07810000 0 0x1000>;
 
 			clocks = <&aoss_qmp>;
@@ -3842,6 +3935,25 @@
 				phys = <&usb_2_hsphy>, <&usb_2_ssphy>;
 				phy-names = "usb2-phy", "usb3-phy";
 			};
+		};
+
+		/*
+		 * Embedded USB debugger.  The 4.19 downstream node used the
+		 * "cfg_ahb_clk" name, but the 5.15 driver consumes the same
+		 * GCC branch as "eud_ahb2phy_clk" when clock voting is
+		 * requested, so describe the target binding.  Enabled by
+		 * boards that wire the debug port.
+		 */
+		eud: qcom,msm-eud@88e0000 {
+			compatible = "qcom,msm-eud";
+			interrupt-names = "eud_irq";
+			interrupts = <GIC_SPI 492 IRQ_TYPE_LEVEL_HIGH>;
+			reg = <0 0x088e0000 0 0x2000>;
+			reg-names = "eud_base";
+			qcom,eud-clock-vote-req;
+			clocks = <&gcc GCC_USB_PHY_CFG_AHB2PHY_CLK>;
+			clock-names = "eud_ahb2phy_clk";
+			status = "disabled";
 		};
 
 		venus: video-codec@aa00000 {
@@ -4383,73 +4495,197 @@
 		};
 
 		gpu: gpu@5000000 {
-			compatible = "qcom,adreno-630.2", "qcom,adreno";
+			compatible = "qcom,kgsl-3d0", "qcom,kgsl-3d";
+			label = "kgsl-3d0";
 			#stream-id-cells = <16>;
 
-			reg = <0 0x5000000 0 0x40000>, <0 0x509e000 0 0x10>;
-			reg-names = "kgsl_3d0_reg_memory", "cx_mem";
-
-			/*
-			 * Look ma, no clocks! The GPU clocks and power are
-			 * controlled entirely by the GMU
-			 */
+			reg = <0 0x5000000 0 0x40000>,
+			      <0 0x5061000 0 0x800>,
+			      <0 0x509e000 0 0x1000>;
+			reg-names = "kgsl_3d0_reg_memory", "cx_dbgc", "cx_misc";
 
 			interrupts = <GIC_SPI 300 IRQ_TYPE_LEVEL_HIGH>;
+			interrupt-names = "kgsl_3d0_irq";
 
-			iommus = <&adreno_smmu 0>;
+			qcom,chipid = <0x06030001>;
+			qcom,id = <0>;
+			qcom,initial-pwrlevel = <6>;
+			qcom,bus-control;
+			qcom,bus-table-cnoc = <0 100>;
 
-			operating-points-v2 = <&gpu_opp_table>;
+			qcom,gpu-quirk-hfi-use-reg;
+			qcom,gpu-quirk-secvid-set-once;
 
-			qcom,gmu = <&gmu>;
+			qcom,idle-timeout = <80>;
+			qcom,no-nap;
+
+			qcom,highest-bank-bit = <15>;
+			qcom,min-access-length = <32>;
+			qcom,ubwc-mode = <2>;
+			qcom,snapshot-size = <1048576>;
+
+			qcom,gpu-qdss-stm = <0x161c0000 0x40000>;
+
+			#cooling-cells = <2>;
+			qcom,tzone-names = "gpu-thermal-top", "gpu-thermal-bottom";
+
+			qcom,pm-qos-active-latency = <460>;
+
+			clocks = <&gpucc GPU_CC_GX_GFX3D_CLK>,
+				 <&gpucc GPU_CC_CXO_CLK>,
+				 <&gcc GCC_DDRSS_GPU_AXI_CLK>,
+				 <&gcc GCC_GPU_MEMNOC_GFX_CLK>,
+				 <&gpucc GPU_CC_CX_GMU_CLK>,
+				 <&gcc GCC_GPU_CFG_AHB_CLK>;
+			clock-names = "core_clk", "rbbmtimer_clk", "mem_clk",
+				      "mem_iface_clk", "gmu_clk", "ahb_clk";
+
+			qcom,isense-clk-on-level = <1>;
+
+			/* GDSC regulator names (gpucc CX / GX rails) */
+			regulator-names = "vddcx", "vdd";
+			vddcx-supply = <&gpu_cx_gdsc>;
+			vdd-supply = <&gpu_gx_gdsc>;
+
+			qcom,bus-table-ddr =
+				<0>,          /* index 0  */
+				<400000>,     /* index 1  */
+				<600000>,     /* index 2  */
+				<800000>,     /* index 3  */
+				<1200000>,    /* index 4  */
+				<1648000>,    /* index 5  */
+				<2188000>,    /* index 6  */
+				<2724000>,    /* index 7  */
+				<3072000>,    /* index 8  */
+				<4068000>,    /* index 9  */
+				<5184000>,    /* index 10 */
+				<6220000>,    /* index 11 */
+				<7216000>;    /* index 12 */
 
 			interconnects = <&mem_noc MASTER_GFX3D 0 &mem_noc SLAVE_EBI1 0>;
-			interconnect-names = "gfx-mem";
+			interconnect-names = "gpu_icc_path";
 
-			gpu_opp_table: opp-table {
-				compatible = "operating-points-v2";
+			/* KGSL attaches its user/secure contexts from the IOMMU node. */
 
-				opp-710000000 {
-					opp-hz = /bits/ 64 <710000000>;
-					opp-level = <RPMH_REGULATOR_LEVEL_TURBO_L1>;
-					opp-peak-kBps = <7216000>;
+			/* GPU Mempools */
+			qcom,gpu-mempools {
+				#address-cells = <1>;
+				#size-cells = <0>;
+				compatible = "qcom,gpu-mempools";
+
+				qcom,gpu-mempool@0 {
+					reg = <0>;
+					qcom,mempool-page-size = <4096>;
+					qcom,mempool-reserved = <2048>;
+					qcom,mempool-allocate;
 				};
 
-				opp-675000000 {
-					opp-hz = /bits/ 64 <675000000>;
-					opp-level = <RPMH_REGULATOR_LEVEL_TURBO>;
-					opp-peak-kBps = <7216000>;
+				qcom,gpu-mempool@1 {
+					reg = <1>;
+					qcom,mempool-page-size = <8192>;
+					qcom,mempool-reserved = <1024>;
+					qcom,mempool-allocate;
 				};
 
-				opp-596000000 {
-					opp-hz = /bits/ 64 <596000000>;
-					opp-level = <RPMH_REGULATOR_LEVEL_NOM_L1>;
-					opp-peak-kBps = <6220000>;
+				qcom,gpu-mempool@2 {
+					reg = <2>;
+					qcom,mempool-page-size = <65536>;
+					qcom,mempool-reserved = <256>;
 				};
 
-				opp-520000000 {
-					opp-hz = /bits/ 64 <520000000>;
-					opp-level = <RPMH_REGULATOR_LEVEL_NOM>;
-					opp-peak-kBps = <6220000>;
-				};
-
-				opp-414000000 {
-					opp-hz = /bits/ 64 <414000000>;
-					opp-level = <RPMH_REGULATOR_LEVEL_SVS_L1>;
-					opp-peak-kBps = <4068000>;
-				};
-
-				opp-342000000 {
-					opp-hz = /bits/ 64 <342000000>;
-					opp-level = <RPMH_REGULATOR_LEVEL_SVS>;
-					opp-peak-kBps = <2724000>;
-				};
-
-				opp-257000000 {
-					opp-hz = /bits/ 64 <257000000>;
-					opp-level = <RPMH_REGULATOR_LEVEL_LOW_SVS>;
-					opp-peak-kBps = <1648000>;
+				qcom,gpu-mempool@3 {
+					reg = <3>;
+					qcom,mempool-page-size = <1048576>;
+					qcom,mempool-reserved = <32>;
 				};
 			};
+
+			/* Power levels */
+			qcom,gpu-pwrlevels {
+				#address-cells = <1>;
+				#size-cells = <0>;
+				compatible = "qcom,gpu-pwrlevels";
+
+				qcom,gpu-pwrlevel@0 {
+					reg = <0>;
+					qcom,gpu-freq = <710000000>;
+					qcom,level = <RPMH_REGULATOR_LEVEL_TURBO_L1>;
+					qcom,bus-freq = <12>;
+					qcom,bus-min = <12>;
+					qcom,bus-max = <12>;
+				};
+
+				qcom,gpu-pwrlevel@1 {
+					reg = <1>;
+					qcom,gpu-freq = <675000000>;
+					qcom,level = <RPMH_REGULATOR_LEVEL_TURBO>;
+					qcom,bus-freq = <12>;
+					qcom,bus-min = <10>;
+					qcom,bus-max = <12>;
+				};
+
+				qcom,gpu-pwrlevel@2 {
+					reg = <2>;
+					qcom,gpu-freq = <596000000>;
+					qcom,level = <RPMH_REGULATOR_LEVEL_NOM_L1>;
+					qcom,bus-freq = <10>;
+					qcom,bus-min = <9>;
+					qcom,bus-max = <12>;
+				};
+
+				qcom,gpu-pwrlevel@3 {
+					reg = <3>;
+					qcom,gpu-freq = <520000000>;
+					qcom,level = <RPMH_REGULATOR_LEVEL_NOM>;
+					qcom,bus-freq = <9>;
+					qcom,bus-min = <8>;
+					qcom,bus-max = <11>;
+				};
+
+				qcom,gpu-pwrlevel@4 {
+					reg = <4>;
+					qcom,gpu-freq = <414000000>;
+					qcom,level = <RPMH_REGULATOR_LEVEL_SVS_L1>;
+					qcom,bus-freq = <8>;
+					qcom,bus-min = <7>;
+					qcom,bus-max = <9>;
+				};
+
+				qcom,gpu-pwrlevel@5 {
+					reg = <5>;
+					qcom,gpu-freq = <342000000>;
+					qcom,level = <RPMH_REGULATOR_LEVEL_SVS>;
+					qcom,bus-freq = <6>;
+					qcom,bus-min = <5>;
+					qcom,bus-max = <7>;
+				};
+
+				qcom,gpu-pwrlevel@6 {
+					reg = <6>;
+					qcom,gpu-freq = <257000000>;
+					qcom,level = <RPMH_REGULATOR_LEVEL_LOW_SVS>;
+					qcom,bus-freq = <4>;
+					qcom,bus-min = <3>;
+					qcom,bus-max = <5>;
+				};
+
+				qcom,gpu-pwrlevel@7 {
+					reg = <7>;
+					qcom,gpu-freq = <0>;
+					qcom,bus-freq = <0>;
+					qcom,bus-min = <0>;
+					qcom,bus-max = <0>;
+				};
+			};
+
+			/*
+			 * The 5.15 downstream KGSL driver no longer reads a
+			 * "qcom,l3-pwrlevels" table: register_l3_voter() obtains
+			 * the L3 min/max corners from the firmware DCVS service
+			 * (qcom_dcvs_hw_minmax_get) and fixes the level count at
+			 * three.  The 4.19 DT table is therefore dropped instead
+			 * of left behind as dead hardware description.
+			 */
 		};
 
 		adreno_smmu: iommu@5040000 {
@@ -4471,52 +4707,87 @@
 			         <&gcc GCC_GPU_CFG_AHB_CLK>;
 			clock-names = "bus", "iface";
 
-			power-domains = <&gpucc GPU_CX_GDSC>;
+			qcom,regulator-names = "vdd";
+			vdd-supply = <&gpu_cx_gdsc>;
+		};
+
+		kgsl_msm_iommu: qcom,kgsl-iommu@5040000 {
+			compatible = "qcom,kgsl-smmu-v2";
+			reg = <0 0x5040000 0 0x10000>;
+			qcom,retention;
+			qcom,hyp_secure_alloc;
+
+			clocks = <&gcc GCC_GPU_MEMNOC_GFX_CLK>,
+				 <&gcc GCC_GPU_SNOC_DVM_GFX_CLK>,
+				 <&gpucc GPU_CC_CX_GMU_CLK>,
+				 <&gcc GCC_GPU_CFG_AHB_CLK>;
+			clock-names = "gcc_gpu_memnoc_gfx",
+				      "gcc_gpu_snoc_dvm_gfx",
+				      "gpu_cc_cx_gmu",
+				      "gcc_gpu_ahb";
+
+			vddcx-supply = <&gpu_cx_gdsc>;
+
+			gfx3d_user: gfx3d_user {
+				compatible = "qcom,smmu-kgsl-cb";
+				label = "gfx3d_user";
+				iommus = <&adreno_smmu 0>;
+				qcom,iommu-dma = "disabled";
+				qcom,gpu-offset = <0x48000>;
+			};
+
+			gfx3d_secure: gfx3d_secure {
+				compatible = "qcom,smmu-kgsl-cb";
+				label = "gfx3d_secure";
+				iommus = <&adreno_smmu 2>, <&adreno_smmu 1>;
+				qcom,iommu-dma = "disabled";
+			};
 		};
 
 		gmu: gmu@506a000 {
-			compatible="qcom,adreno-gmu-630.2", "qcom,adreno-gmu";
+			compatible = "qcom,gpu-gmu";
+			regulator-names = "vddcx", "vdd";
 
 			reg = <0 0x506a000 0 0x30000>,
 			      <0 0xb280000 0 0x10000>,
 			      <0 0xb480000 0 0x10000>;
-			reg-names = "gmu", "gmu_pdc", "gmu_pdc_seq";
+			reg-names = "kgsl_gmu_reg",
+				    "kgsl_gmu_pdc_cfg",
+				    "kgsl_gmu_pdc_seq";
 
 			interrupts = <GIC_SPI 304 IRQ_TYPE_LEVEL_HIGH>,
 				     <GIC_SPI 305 IRQ_TYPE_LEVEL_HIGH>;
-			interrupt-names = "hfi", "gmu";
+			interrupt-names = "kgsl_hfi_irq", "kgsl_gmu_irq";
 
 			clocks = <&gpucc GPU_CC_CX_GMU_CLK>,
-			         <&gpucc GPU_CC_CXO_CLK>,
+				 <&gpucc GPU_CC_CXO_CLK>,
 				 <&gcc GCC_DDRSS_GPU_AXI_CLK>,
-				 <&gcc GCC_GPU_MEMNOC_GFX_CLK>;
-			clock-names = "gmu", "cxo", "axi", "memnoc";
+				 <&gcc GCC_GPU_MEMNOC_GFX_CLK>,
+				 <&gcc GCC_GPU_CFG_AHB_CLK>;
+			clock-names = "gmu_clk", "cxo_clk", "axi_clk",
+				      "memnoc_clk", "gpu_cc_ahb";
 
-			power-domains = <&gpucc GPU_CX_GDSC>,
-					<&gpucc GPU_GX_GDSC>;
-			power-domain-names = "cx", "gx";
+			vddcx-supply = <&gpu_cx_gdsc>;
+			vdd-supply = <&gpu_gx_gdsc>;
+
+			/*
+			 * GMU DCVS table.  The driver expects (freq, RPMh level)
+			 * pairs; two entries match the hardware GMU levels used
+			 * by the 4.19 baseline (200 MHz / 400 MHz).
+			 */
+			qcom,gmu-freq-table = <200000000 RPMH_REGULATOR_LEVEL_MIN_SVS>,
+					      <500000000 RPMH_REGULATOR_LEVEL_SVS>;
 
 			iommus = <&adreno_smmu 5>;
+		};
 
-			operating-points-v2 = <&gmu_opp_table>;
-
-			gmu_opp_table: opp-table {
-				compatible = "operating-points-v2";
-
-				opp-400000000 {
-					opp-hz = /bits/ 64 <400000000>;
-					opp-level = <RPMH_REGULATOR_LEVEL_SVS>;
-				};
-
-				opp-200000000 {
-					opp-hz = /bits/ 64 <200000000>;
-					opp-level = <RPMH_REGULATOR_LEVEL_MIN_SVS>;
-				};
-			};
+		kgsl_busmon: qcom,kgsl-busmon {
+			label = "kgsl-busmon";
+			compatible = "qcom,kgsl-busmon";
 		};
 
 		dispcc: clock-controller@af00000 {
-			compatible = "qcom,sdm845-dispcc";
+			compatible = "qcom,dispcc-sdm845-v2", "qcom,sdm845-dispcc";
 			reg = <0 0x0af00000 0 0x10000>;
 			clocks = <&rpmhcc RPMH_CXO_CLK>,
 				 <&gcc GCC_DISP_GPLL0_CLK_SRC>,
@@ -4611,7 +4882,7 @@
 			      <0 0x0c40a000 0 0x26000>;
 			reg-names = "core", "chnls", "obsrvr", "intr", "cnfg";
 			interrupt-names = "periph_irq";
-			interrupts = <GIC_SPI 481 IRQ_TYPE_LEVEL_HIGH>;
+			interrupts-extended = <&pdc_intc 1 IRQ_TYPE_LEVEL_HIGH>;
 			qcom,ee = <0>;
 			qcom,channel = <0>;
 			#address-cells = <2>;
@@ -4622,7 +4893,7 @@
 		};
 
 		imem@146bf000 {
-			compatible = "simple-mfd";
+			compatible = "syscon", "simple-mfd";
 			reg = <0 0x146bf000 0 0x1000>;
 
 			#address-cells = <1>;
@@ -4630,10 +4901,85 @@
 
 			ranges = <0 0 0x146bf000 0x1000>;
 
+			reboot-mode {
+				compatible = "syscon-reboot-mode";
+				offset = <0x65c>;
+				mode-bootloader = <0x77665500>;
+				mode-normal = <0x77665501>;
+				mode-recovery = <0x77665502>;
+				mode-rtc = <0x77665503>;
+			};
+
+			/*
+			 * IMEM records used by the restart/poweroff path.
+			 * Offsets are the 4.19 sdm845.dtsi values; the
+			 * parent already owns the mapping and the 5.15
+			 * msm-poweroff driver looks the restart record up
+			 * by compatible.
+			 */
+			restart_reason@65c {
+				compatible = "qcom,msm-imem-restart_reason";
+				reg = <0x65c 0x4>;
+			};
+
+			dload_type@1c {
+				compatible = "qcom,msm-imem-dload-type";
+				reg = <0x1c 0x4>;
+			};
+
+			kaslr_offset@6d0 {
+				compatible = "qcom,msm-imem-kaslr_offset";
+				reg = <0x6d0 0xc>;
+			};
+
 			pil-reloc@94c {
 				compatible = "qcom,pil-reloc-info";
 				reg = <0x94c 0xc8>;
 			};
+		};
+
+		restart@c264000 {
+			compatible = "qcom,pshold";
+			reg = <0 0xc264000 0 0x4>, <0 0x1fd3000 0 0x4>;
+			reg-names = "pshold-base", "tcsr-boot-misc-detect";
+		};
+
+		/*
+		 * QSEECOM is the legacy TEE interface consumed by the stock
+		 * fajita qseecomd, keymaster and gatekeeper userspace.  The
+		 * region, CE instances and no-clock property are the 4.19
+		 * fajita hardware facts; the 5.15 driver obtains the TEE heaps
+		 * through the qseecom_mem/qseecom_ta_mem phandles.  Bus scaling
+		 * is omitted because the driver rejects it together with
+		 * qcom,no-clock-support, and qcom,support-fde is omitted
+		 * because fajita uses file-based encryption.
+		 */
+		qseecom: qseecom@86d00000 {
+			compatible = "qcom,qseecom";
+			reg = <0 0x86d00000 0 0x3e00000>;
+			reg-names = "secapp-region";
+
+			qseecom_mem = <&qseecom_mem>;
+			qseecom_ta_mem = <&qseecom_ta_mem>;
+
+			qcom,hlos-num-ce-hw-instances = <1>;
+			qcom,hlos-ce-hw-instance = <0>;
+			qcom,qsee-ce-hw-instance = <0>;
+			qcom,no-clock-support;
+			qcom,commonlib64-loaded-by-uefi;
+			qcom,ce-opp-freq = <171430000>;
+			qcom,qsee-reentrancy-support = <2>;
+		};
+
+		/*
+		 * The 4.19 kernel enables the TEE shared-memory bridge from an
+		 * early initcall.  The 5.15 driver instantiates it from DT
+		 * instead; QSEECOM needs the bridge for every TEE command
+		 * buffer.
+		 */
+		qtee_shmbridge: qtee-shmbridge {
+			compatible = "qcom,tee-shared-memory-bridge";
+			qcom,disable-shmbridge-support;
 		};
 
 		apps_smmu: iommu@15000000 {
@@ -4721,6 +5067,7 @@
 			reg = <0 0x17900000 0 0xd080>;
 			#interconnect-cells = <2>;
 			qcom,bcm-voters = <&apps_bcm_voter>;
+			qcom,bcm-voter-names = "hlos";
 		};
 
 		watchdog@17980000 {
@@ -4924,6 +5271,35 @@
 			clock-names = "xo", "alternate";
 
 			#freq-domain-cells = <1>;
+
+			/*
+			 * Limits Management Hardware.  The 4.19 fajita description
+			 * has one DCVS block per CPU cluster and asks the OS to
+			 * program the thermal/current/reliability/BCL algorithms
+			 * (qcom,legacy-lmh-enable) because the firmware leaves
+			 * them disabled.
+			 */
+			lmh_dcvs0: qcom,limits-dcvs@0 {
+				compatible = "qcom,msm-hw-limits";
+				interrupts = <GIC_SPI 32 IRQ_TYPE_LEVEL_HIGH>;
+				reg = <0x17d78800 0x1000>,
+					<0x17d43000 0x1000>;
+				qcom,affinity = <0>;
+				#thermal-sensor-cells = <0>;
+				qcom,legacy-lmh-enable;
+				qcom,no-cooling-device-register;
+			};
+
+			lmh_dcvs1: qcom,limits-dcvs@1 {
+				compatible = "qcom,msm-hw-limits";
+				interrupts = <GIC_SPI 33 IRQ_TYPE_LEVEL_HIGH>;
+				reg = <0x17d70800 0x1000>,
+					<0x17d45800 0x1000>;
+				qcom,affinity = <1>;
+				#thermal-sensor-cells = <0>;
+				qcom,legacy-lmh-enable;
+				qcom,no-cooling-device-register;
+			};
 		};
 
 		wifi: wifi@18800000 {
