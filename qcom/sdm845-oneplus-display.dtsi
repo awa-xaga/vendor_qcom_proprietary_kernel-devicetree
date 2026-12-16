@@ -1,0 +1,1151 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/*
+ * SDM845 OnePlus 6/6T downstream SDE display support
+ *
+ * Uses the downstream (msm_drm) display driver as a module while the
+ * upstream DRM/MSM driver keeps the GPU.
+ */
+
+#include <dt-bindings/clock/mdss-10nm-pll-clk.h>
+#include <dt-bindings/clock/qcom,dispcc-sdm845.h>
+#include <dt-bindings/clock/qcom,gcc-sdm845.h>
+#include <dt-bindings/interconnect/qcom,sdm845.h>
+#include <dt-bindings/interrupt-controller/irq.h>
+
+&soc {
+	dsi_panel_pwr_supply_no_labibb_2: dsi_panel_pwr_supply_no_labibb_2 {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		qcom,panel-supply-entry@0 {
+			reg = <0>;
+			qcom,supply-name = "vddio";
+			qcom,supply-min-voltage = <1800000>;
+			qcom,supply-max-voltage = <1800000>;
+			qcom,supply-enable-load = <62000>;
+			qcom,supply-disable-load = <80>;
+			qcom,supply-post-on-sleep = <0>;
+		};
+	};
+
+	mdss_sde: qcom,mdss_mdp@ae00000 {
+		compatible = "qcom,sde-kms";
+		reg = <0x0 0x0ae00000 0x0 0x81d40>,
+		      <0x0 0x0aeb0000 0x0 0x2008>,
+		      <0x0 0x0aeac000 0x0 0xf0>;
+		reg-names = "mdp_phys",
+			"vbif_phys",
+			"regdma_phys";
+
+		clocks =
+			<&gcc GCC_DISP_AHB_CLK>,
+			<&gcc GCC_DISP_AXI_CLK>,
+			<&dispcc DISP_CC_MDSS_AHB_CLK>,
+			<&dispcc DISP_CC_MDSS_AXI_CLK>,
+			<&dispcc DISP_CC_MDSS_MDP_CLK>,
+			<&dispcc DISP_CC_MDSS_VSYNC_CLK>,
+			<&dispcc DISP_CC_MDSS_MDP_LUT_CLK>,
+			<&dispcc DISP_CC_MDSS_ROT_CLK>;
+		clock-names = "gcc_iface", "gcc_bus", "iface_clk",
+				"bus_clk", "core_clk", "vsync_clk",
+				"lut_clk", "rot_clk";
+		clock-rate = <0 0 0 0 300000000 19200000 300000000 19200000>;
+		clock-max-rate = <0 0 0 0 430000000 19200000 430000000 430000000>;
+
+		power-domains = <&dispcc MDSS_GDSC>;
+
+		/* interrupt config */
+		interrupts = <GIC_SPI 83 IRQ_TYPE_LEVEL_HIGH>;
+		interrupt-controller;
+		#interrupt-cells = <1>;
+
+		/* hw blocks */
+		qcom,sde-off = <0x1000>;
+		qcom,sde-len = <0x45c>;
+
+		qcom,sde-reg-dma-off = <0>;
+		qcom,sde-reg-dma-version = <0x1>;
+		qcom,sde-reg-dma-trigger-off = <0x119c>;
+
+		qcom,sde-ctl-off = <0x2000 0x2200 0x2400
+				     0x2600 0x2800>;
+		qcom,sde-ctl-size = <0xe4>;
+		qcom,sde-ctl-display-pref = "primary", "primary", "none",
+					    "none", "none";
+
+		qcom,sde-mixer-off = <0x45000 0x46000 0x47000 0 0 0x4a000>;
+		qcom,sde-mixer-size = <0x320>;
+		qcom,sde-mixer-display-pref = "primary", "primary", "none",
+					      "none", "none", "none";
+		qcom,sde-mixer-cwb-pref = "none", "none", "cwb",
+					  "none", "none", "cwb";
+		qcom,sde-mixer-pair-mask = <2 1 6 0 0 3>;
+
+		qcom,sde-dspp-top-off = <0x1300>;
+		qcom,sde-dspp-top-size = <0xc>;
+		qcom,sde-dspp-off = <0x55000 0x57000 0x59000 0x5b000>;
+		qcom,sde-dspp-size = <0x17e0>;
+
+		qcom,sde-dest-scaler-top-off = <0x00061000>;
+		qcom,sde-dest-scaler-top-size = <0xc>;
+		qcom,sde-dest-scaler-off = <0x800 0x1000>;
+		qcom,sde-dest-scaler-size = <0x800>;
+
+		qcom,sde-wb-off = <0x66000>;
+		qcom,sde-wb-size = <0x2c8>;
+		qcom,sde-wb-xin-id = <6>;
+		qcom,sde-wb-id = <2>;
+		qcom,sde-wb-clk-ctrl = <0x3b8 24>;
+
+		qcom,sde-intf-off = <0x6b000 0x6b800
+					0x6c000 0x6c800>;
+		qcom,sde-intf-size = <0x280>;
+		qcom,sde-intf-type = "dp", "dsi", "dsi", "dp";
+
+		qcom,sde-pp-off = <0x71000 0x71800
+					  0x72000 0x72800 0x73000>;
+		qcom,sde-pp-slave = <0x0 0x0 0x0 0x0 0x1>;
+		qcom,sde-pp-size = <0xd4>;
+
+		qcom,sde-te2-off = <0x2000 0x2000 0x0 0x0 0x0>;
+
+		qcom,sde-cdm-off = <0x7a200>;
+		qcom,sde-cdm-size = <0x224>;
+
+		qcom,sde-dsc-off = <0x81000 0x81400 0x81800 0x81c00>;
+		qcom,sde-dsc-size = <0x140>;
+		qcom,sde-dsc-pair-mask = <2 1 4 3>;
+
+		qcom,sde-dither-off = <0x30e0 0x30e0 0x30e0 0x30e0 0x0>;
+		qcom,sde-dither-version = <0x00010000>;
+		qcom,sde-dither-size = <0x20>;
+
+		qcom,sde-sspp-type = "vig", "vig", "vig", "vig",
+					"dma", "dma", "dma", "dma";
+		qcom,sde-sspp-off = <0x5000 0x7000 0x9000 0xb000
+					0x25000 0x27000 0x29000 0x2b000>;
+		qcom,sde-sspp-src-size = <0x1c8>;
+		qcom,sde-sspp-xin-id = <0 4 8 12
+					1 5 9 13>;
+		qcom,sde-sspp-excl-rect = <1 1 1 1
+						1 1 1 1>;
+		qcom,sde-sspp-smart-dma-priority = <5 6 7 8 1 2 3 4>;
+		qcom,sde-smart-dma-rev = "smart_dma_v2";
+
+		qcom,sde-max-per-pipe-bw-kbps = <4500000 4500000
+						 4500000 4500000
+						 4500000 4500000
+						 4500000 4500000>;
+
+		qcom,sde-mixer-blend-op-off = <0x20 0x38 0x50 0x68 0x80 0x98
+						0xb0 0xc8 0xe0 0xf8 0x110>;
+
+		/* offsets are relative to "mdp_phys + qcom,sde-off" */
+		qcom,sde-sspp-clk-ctrl =
+				<0x2ac 0>, <0x2b4 0>, <0x2bc 0>, <0x2c4 0>,
+				<0x2ac 8>, <0x2b4 8>, <0x2bc 8>, <0x2c4 8>;
+		qcom,sde-sspp-csc-off = <0x1a00>;
+		qcom,sde-sspp-qseed-off = <0xa00>;
+
+		qcom,sde-mixer-linewidth = <2560>;
+		qcom,sde-sspp-linewidth = <2560>;
+		qcom,sde-wb-linewidth = <4096>;
+		qcom,sde-mixer-blendstages = <0xb>;
+
+		qcom,sde-highest-bank-bit = <0x2>;
+		qcom,sde-ubwc-version = <0x200>;
+		qcom,sde-ubwc-swizzle = <0x6>;
+		qcom,sde-ubwc-bw-calc-version = <0x1>;
+		qcom,sde-ubwc-static = <0x1e>;
+		qcom,sde-smart-panel-align-mode = <0xc>;
+		qcom,sde-qseed-sw-lib-rev = "qseedv3";
+		qcom,sde-qseed-type = "qseedv3";
+		qcom,sde-csc-type = "csc-10bit";
+
+		qcom,sde-panic-per-pipe;
+		qcom,sde-has-cdp;
+		qcom,sde-has-src-split;
+		qcom,sde-has-dim-layer;
+		qcom,sde-has-idle-pc;
+		qcom,sde-has-dest-scaler;
+		qcom,sde-max-dest-scaler-input-linewidth = <2048>;
+		qcom,sde-max-dest-scaler-output-linewidth = <2560>;
+
+		qcom,sde-max-bw-low-kbps = <6800000>;
+		qcom,sde-max-bw-high-kbps = <6800000>;
+		qcom,sde-min-core-ib-kbps = <2400000>;
+		qcom,sde-min-llcc-ib-kbps = <800000>;
+		qcom,sde-min-dram-ib-kbps = <800000>;
+		qcom,sde-dram-channels = <2>;
+		qcom,sde-num-nrt-paths = <0>;
+
+		qcom,sde-dspp-ad-version = <0x00040000>;
+		qcom,sde-dspp-ad-off = <0x28000 0x27000>;
+
+		qcom,sde-vbif-off = <0>;
+		qcom,sde-vbif-size = <0x1040>;
+		qcom,sde-vbif-id = <0>;
+		qcom,sde-vbif-memtype-0 = <3 3 3 3 3 3 3 3>;
+		qcom,sde-vbif-memtype-1 = <3 3 3 3 3 3>;
+		qcom,sde-vbif-qos-rt-remap = <3 3 4 4 5 5 6 6>;
+		qcom,sde-vbif-qos-nrt-remap = <3 3 3 3 3 3 3 3>;
+
+		/*
+		 * The 4.19 QoS parser indexes these tables by usage and only
+		 * accepts SDE_QOS_LUT_USAGE_MAX entries.  Keep the 4.19
+		 * tables verbatim; the longer "qcom,sde-safe-lut" /
+		 * "qcom,sde-creq-lut" arrays below belong to the mainline
+		 * DPU binding and are ignored by this driver.
+		 */
+		qcom,sde-danger-lut = <0x0000000f 0x0000ffff 0x00000000
+			0x00000000>;
+		qcom,sde-safe-lut-linear =
+			<4 0xfff8>,
+			<0 0xfff0>;
+		qcom,sde-safe-lut-macrotile =
+			<10 0xfe00>,
+			<11 0xfc00>,
+			<12 0xf800>,
+			<0 0xf000>;
+		qcom,sde-safe-lut-macrotile-qseed =
+			<10 0xfe00>,
+			<11 0xfc00>,
+			<12 0xf800>,
+			<0 0xf000>;
+		qcom,sde-safe-lut-nrt =
+			<0 0xffff>;
+		qcom,sde-safe-lut-cwb =
+			<0 0xffff>;
+		qcom,sde-qos-lut-linear =
+			<4 0x00000000 0x00000357>,
+			<5 0x00000000 0x00003357>,
+			<6 0x00000000 0x00023357>,
+			<7 0x00000000 0x00223357>,
+			<8 0x00000000 0x02223357>,
+			<9 0x00000000 0x22223357>,
+			<10 0x00000002 0x22223357>,
+			<11 0x00000022 0x22223357>,
+			<12 0x00000222 0x22223357>,
+			<13 0x00002222 0x22223357>,
+			<14 0x00012222 0x22223357>,
+			<0 0x00112222 0x22223357>;
+		qcom,sde-qos-lut-macrotile =
+			<10 0x00000003 0x44556677>,
+			<11 0x00000033 0x44556677>,
+			<12 0x00000233 0x44556677>,
+			<13 0x00002233 0x44556677>,
+			<14 0x00012233 0x44556677>,
+			<0 0x00112233 0x44556677>;
+		qcom,sde-qos-lut-macrotile-qseed =
+			<10 0x00000003 0x66777777>,
+			<11 0x00000033 0x66777777>,
+			<12 0x00000233 0x66777777>,
+			<13 0x00002233 0x66777777>,
+			<14 0x00012233 0x66777777>,
+			<0 0x00112233 0x66777777>;
+		qcom,sde-qos-lut-nrt =
+			<0 0x00000000 0x00000000>;
+		qcom,sde-qos-lut-cwb =
+			<0 0x75300000 0x00000000>;
+		qcom,sde-safe-lut =
+				<0xff00 0xfff0 0xff00 0xfff0 0xffff 0xffff
+				 0x0001 0x0001 0x03ff 0x03ff 0xff00 0xfff0
+				 0xff00 0xfff0 0xffff 0xffff>;
+		qcom,sde-creq-lut =
+				<0x00112233 0x44556666 0x00112233 0x66666666
+				 0x00112233 0x44556666 0x00112233 0x66666666
+				 0x0        0x0        0x0        0x0
+				 0x77776666 0x66666540 0x77776666 0x66666540
+				 0x77776541 0x0        0x77776541 0x0
+				 0x00112233 0x44556666 0x00112233 0x66666666
+				 0x00112233 0x44556666 0x00112233 0x66666666
+				 0x0        0x0        0x0        0x0>;
+
+		qcom,sde-cdp-setting = <1 1>, <1 0>;
+
+		qcom,sde-qos-cpu-mask = <0x3>;
+		qcom,sde-qos-cpu-dma-latency = <300>;
+
+		qcom,sde-reg-bus,vectors-KBps = <0 0>,
+				<0 76800>,
+				<0 150000>,
+				<0 300000>;
+
+		/* data and reg bus scale settings */
+		interconnects =
+			<&mmss_noc MASTER_MDP0 0 &mem_noc SLAVE_EBI1 0>,
+			<&mmss_noc MASTER_MDP1 0 &mem_noc SLAVE_EBI1 0>,
+			<&gladiator_noc MASTER_APPSS_PROC 0
+				&config_noc SLAVE_DISPLAY_CFG 0>;
+		interconnect-names = "qcom,sde-data-bus0",
+			"qcom,sde-data-bus1", "qcom,sde-reg-bus";
+
+		qcom,sde-ib-bw-vote = <2400000 0 800000>;
+
+		/*
+		 * The 4.19 display stack only registers sde_dsi as a
+		 * component.  Its smmu contexts are plain platform devices,
+		 * so listing the smmu nodes here keeps the master stuck in
+		 * "not bound" and no DRM card is created.  The 5.15 DT has
+		 * no sde_wb or sde_rscc node either, so sde_dsi is the only
+		 * component the master can wait for.
+		 */
+		connectors = <&sde_dsi>;
+
+		/*
+		 * The 4.19 SDE driver votes through these tables.  Each
+		 * entry names the interconnect path it maps to; the paths
+		 * themselves are declared in "interconnects" above.
+		 */
+		qcom,sde-data-bus {
+			qcom,msm-bus,name = "mdss_sde";
+			qcom,msm-bus,num-cases = <3>;
+			qcom,msm-bus,num-paths = <2>;
+			qcom,msm-bus,icc-names = "qcom,sde-data-bus0",
+				"qcom,sde-data-bus1";
+			qcom,msm-bus,vectors-KBps =
+				<22 512 0 0>, <23 512 0 0>,
+				<22 512 0 6400000>, <23 512 0 6400000>,
+				<22 512 0 6400000>, <23 512 0 6400000>;
+		};
+
+		qcom,sde-reg-bus {
+			qcom,msm-bus,name = "mdss_reg";
+			qcom,msm-bus,num-cases = <4>;
+			qcom,msm-bus,num-paths = <1>;
+			qcom,msm-bus,active-only;
+			qcom,msm-bus,icc-names = "qcom,sde-reg-bus";
+			qcom,msm-bus,vectors-KBps =
+				<1 590 0 0>,
+				<1 590 0 76800>,
+				<1 590 0 150000>,
+				<1 590 0 300000>;
+		};
+
+		qcom,sde-sspp-vig-blocks {
+			vcm@0 {
+				cell-index = <0>;
+				qcom,sde-vig-csc-off = <0x1a00>;
+				qcom,sde-vig-qseed-off = <0xa00>;
+				qcom,sde-vig-qseed-size = <0xa0>;
+			};
+		};
+
+		qcom,sde-dspp-blocks {
+			qcom,sde-dspp-igc = <0x0 0x00030001>;
+			qcom,sde-dspp-hsic = <0x800 0x00010007>;
+			qcom,sde-dspp-memcolor = <0x880 0x00010007>;
+			qcom,sde-dspp-sixzone = <0x900 0x00010007>;
+			qcom,sde-dspp-vlut = <0xa00 0x00010008>;
+			qcom,sde-dspp-gamut = <0x1000 0x00040000>;
+			qcom,sde-dspp-pcc = <0x1700 0x00040000>;
+			qcom,sde-dspp-gc = <0x17c0 0x00010008>;
+			qcom,sde-dspp-hist = <0x800 0x00010007>;
+			qcom,sde-dspp-dither = <0x82c 0x00010007>;
+		};
+		dsi_samsung_s6e3fc2x01_cmd: dsi_samsung_s6e3fc2x01_cmd_display {
+			qcom,mdss-dsi-panel-name = "samsung s6e3fc2x01 cmd mode dsi panel";
+			qcom,mdss-dsi-panel-manufacture = "SAMSUNG";
+			qcom,mdss-dsi-panel-version = "S6E3FC2X01";
+			qcom,mdss-dsi-backlight-version = "SAMSUNG";
+			qcom,mdss-dsi-backlight-manufacture = "SAMSUNG";
+			qcom,mdss-dsi-panel-type = "dsi_cmd_mode";
+			qcom,dsi-ctrl-num = <0>;
+			qcom,dsi-phy-num = <0>;
+			qcom,mdss-dsi-virtual-channel-id = <0>;
+			qcom,mdss-dsi-stream = <0>;
+			qcom,mdss-dsi-bpp = <24>;
+			qcom,mdss-dsi-underflow-color = <0xff>;
+			qcom,mdss-dsi-border-color = <0>;
+			qcom,mdss-dsi-reset-sequence = <1 5>, <0 2>, <1 10>;
+			qcom,mdss-pan-physical-width-dimension = <68>;
+			qcom,mdss-pan-physical-height-dimension = <145>;
+			qcom,mdss-dsi-traffic-mode = "burst_mode";
+			qcom,mdss-dsi-bllp-eof-power-mode;
+			qcom,mdss-dsi-bllp-power-mode;
+			qcom,mdss-dsi-lane-0-state;
+			qcom,mdss-dsi-lane-1-state;
+			qcom,mdss-dsi-lane-2-state;
+			qcom,mdss-dsi-lane-3-state;
+			qcom,mdss-dsi-dma-trigger = "trigger_sw";
+			qcom,mdss-dsi-mdp-trigger = "none";
+			qcom,mdss-dsi-te-pin-select = <1>;
+			qcom,mdss-dsi-wr-mem-start = <0x2c>;
+			qcom,mdss-dsi-wr-mem-continue = <0x3c>;
+			qcom,mdss-dsi-te-dcs-command = <1>;
+			qcom,mdss-dsi-te-check-enable;
+			/*
+			 * Panel status read-back is disabled while the command DMA is
+			 * still failing: every read times out, and a failing ESD check
+			 * turns into PANEL_DEAD + recovery storms that stall the rest of
+			 * the boot. Re-enable with qcom,esd-check-enabled once a DCS
+			 * command completes.
+			 */
+			qcom,mdss-dsi-panel-status-check-mode = "reg_read";
+			qcom,mdss-dsi-panel-status-command = [06 01 00 01 05 00 02 0A 08];
+			qcom,mdss-dsi-panel-status-command-state = "dsi_lp_mode";
+			qcom,mdss-dsi-panel-status-value = <0x9F>;
+			qcom,mdss-dsi-panel-status-read-length = <1>;
+			qcom,mdss-dsi-te-using-te-pin;
+			qcom,mdss-dsi-lp11-init;
+	         	qcom,mdss-dsi-high-brightness-panel;
+			qcom,mdss-dsi-acl-cmd-index = <0>;
+			qcom,mdss-dsi-acl-mode-index = <1>;
+			/* Native 5.15 binding for the OnePlus MSB-first DBV payload. */
+			qcom,mdss-dsi-bl-inverted-dbv;
+			//qcom,mdss-dsi-panel-status-check-mode = "te_signal_check";
+			qcom,mdss-dsi-panel-seria-num-year-index = <12>;
+			qcom,mdss-dsi-panel-seria-num-mon-index = <12>;
+			qcom,mdss-dsi-panel-seria-num-day-index = <13>;
+			qcom,mdss-dsi-panel-seria-num-hour-index = <14>;
+			qcom,mdss-dsi-panel-seria-num-min-index = <15>;
+			qcom,ulps-enabled;
+			/* HDR Setting */
+			qcom,mdss-dsi-panel-hdr-enabled;
+			qcom,mdss-dsi-panel-hdr-color-primaries = <15635 16450 34000 16000 13250 34500 7500 3000>;
+			qcom,mdss-dsi-panel-peak-brightness = <5400000>;
+			qcom,mdss-dsi-panel-average-brightness = <2000000>;
+			qcom,mdss-dsi-panel-blackness-level = <2000>;
+			qcom,mdss-dsi-display-timings {
+				timing@0{
+					qcom,mdss-dsi-panel-framerate = <60>;
+					qcom,mdss-dsi-panel-width = <1080>;
+					qcom,mdss-dsi-panel-height = <2340>;
+					qcom,mdss-dsi-h-front-porch = <72>;
+					qcom,mdss-dsi-h-back-porch = <36>;
+					qcom,mdss-dsi-h-pulse-width = <16>;
+					qcom,mdss-dsi-h-sync-skew = <0>;
+					qcom,mdss-dsi-v-back-porch = <18>;
+					qcom,mdss-dsi-v-front-porch = <32>;
+					qcom,mdss-dsi-v-pulse-width = <4>;
+					qcom,mdss-dsi-h-left-border = <0>;
+					qcom,mdss-dsi-h-right-border = <0>;
+					qcom,mdss-dsi-v-top-border = <0>;
+					qcom,mdss-dsi-v-bottom-border = <0>;
+					qcom,mdss-dsi-panel-jitter = <0x4 0x1>;
+					qcom,mdss-dsi-panel-clockrate = <1037000000>;//	518.5MHZ
+					qcom,mdss-dsi-on-command = [
+						39 01 00 00 00 00 03 9F A5 A5
+						05 01 00 00 0A 00 02 11 00
+						39 01 00 00 00 00 03 9F 5A 5A
+						/*FD setting*/
+						39 01 00 00 00 00 03 F0 5A 5A
+						15 01 00 00 00 00 02 B0 01
+						15 01 00 00 00 00 02 CD 01
+						39 01 00 00 0F 00 03 F0 A5 A5
+						/*TE ON*/
+						39 01 00 00 00 00 03 9F A5 A5
+						15 01 00 00 00 00 02 35 00
+						39 01 00 00 00 00 03 9F 5A 5A
+						/*MIC Setting*/
+						39 01 00 00 00 00 03 F0 5A 5A
+						39 01 00 00 00 00 08 EB 17 41 92 0E 10 82 5A
+						39 01 00 00 00 00 03 F0 A5 A5
+						/*CASET/PASET*/
+						39 01 00 00 00 00 05 2A 00 00 04 37
+						39 01 00 00 00 00 05 2B 00 00 09 23
+						/*TSP H_sync Setting*/
+						39 01 00 00 00 00 03 F0 5A 5A
+						39 01 00 00 00 00 02 B0 09
+						39 01 00 00 00 00 03 E8 10 30
+						39 01 00 00 00 00 03 F0 A5 A5
+						/*Dimming Setting*/
+						39 01 00 00 00 00 03 F0 5A 5A
+						15 01 00 00 00 00 02 B0 07
+						15 01 00 00 00 00 02 B7 01
+						15 01 00 00 00 00 02 B0 08
+						15 01 00 00 00 00 02 B7 12
+						39 01 00 00 00 00 03 F0 A5 A5
+						/*ESD improvement Setting*/
+						39 01 00 00 00 00 03 FC 5A 5A
+						39 01 00 00 00 00 02 B0 01
+						39 01 00 00 00 00 02 E3 88
+						39 01 00 00 00 00 02 B0 07
+						39 01 00 00 00 00 02 ED 67
+						39 01 00 00 00 00 03 FC A5 A5
+						39 01 00 00 00 00 03 F0 5A 5A
+						15 01 00 00 00 00 02 53 20
+						39 01 00 00 00 00 03 F0 A5 A5
+						/*ACL off*/
+						39 01 00 00 01 00 02 55 00
+						/*SEED OFF*/
+					//	39 01 00 00 00 00 03 F0 5A 5A
+					//	39 01 00 00 00 00 03 B1 00 01
+					//	39 01 00 00 00 00 03 F0 A5 A5
+						/*SEED TCS OFF*/
+						39 01 00 00 00 00 03 F0 5A 5A
+						39 01 00 00 00 00 03 B3 00 C1
+						39 01 00 00 00 00 03 F0 A5 A5
+						/*Display on*/
+					//	39 01 00 00 00 00 03 9F A5 A5
+					//	05 01 00 00 00 00 02 29 00
+					//	39 01 00 00 00 00 03 9F 5A 5A
+						];
+					qcom,mdss-dsi-off-command = [
+						39 01 00 00 00 00 03 9F A5 A5
+						05 01 00 00 0A 00 01 28
+						39 01 00 00 10 00 03 F0 5A 5A
+						39 01 00 00 00 00 02 B0 50
+						39 01 00 00 00 00 02 B9 82
+						39 01 00 00 10 00 03 F0 A5 A5
+						05 01 00 00 00 00 01 10
+						39 01 00 00 00 00 03 9F 5A 5A
+						39 01 00 00 00 00 03 F0 5A 5A
+						15 01 00 00 00 00 02 B0 05
+						15 01 00 00 00 00 02 F4 01
+						39 01 00 00 96 00 03 F0 A5 A5
+						];
+				qcom,mdss-dsi-post-panel-on-command=[
+					39 01 00 00 00 00 03 9F A5 A5
+					05 01 00 00 00 00 01 29
+					39 01 00 00 00 00 03 9F 5A 5A
+				];
+					qcom,mdss-dsi-on-command-state = "dsi_lp_mode";
+					qcom,mdss-dsi-off-command-state = "dsi_hs_mode";
+					qcom,mdss-dsi-h-sync-pulse = <0>;
+			   /**************************************************************/
+					qcom,mdss-dsi-panel-hbm-on-command = [
+					   39 01 00 00 00 00 03 F0 5A 5A
+					   15 01 00 00 00 00 02 B0 07
+					   15 01 00 00 00 00 02 B7 7F
+					   15 01 00 00 00 00 02 B0 08
+					   15 01 00 00 80 00 02 B7 92
+					   39 01 00 00 00 00 02 53 E8
+					   39 01 00 00 23 00 03 F0 A5 A5
+					   39 01 00 00 00 00 03 51 00 26
+					];
+					qcom,mdss-dsi-panel-hbm-on-command-2 = [
+						39 01 00 00 00 00 03 F0 5A 5A
+						15 01 00 00 00 00 02 B0 07
+						15 01 00 00 00 00 02 B7 7F
+						15 01 00 00 00 00 02 B0 08
+						15 01 00 00 80 00 02 B7 92
+						39 01 00 00 00 00 02 53 E8
+						39 01 00 00 23 00 03 F0 A5 A5
+						39 01 00 00 00 00 03 51 00 78
+					];
+					qcom,mdss-dsi-panel-hbm-on-command-3 = [
+						39 01 00 00 00 00 03 F0 5A 5A
+						15 01 00 00 00 00 02 B0 07
+						15 01 00 00 00 00 02 B7 7F
+						15 01 00 00 00 00 02 B0 08
+						15 01 00 00 80 00 02 B7 92
+						39 01 00 00 00 00 02 53 E8
+						39 01 00 00 23 00 03 F0 A5 A5
+						39 01 00 00 00 00 03 51 00 CA
+					];
+					qcom,mdss-dsi-panel-hbm-on-command-4 = [
+						39 01 00 00 00 00 03 F0 5A 5A
+						15 01 00 00 00 00 02 B0 07
+						15 01 00 00 00 00 02 B7 7F
+						15 01 00 00 00 00 02 B0 08
+						15 01 00 00 80 00 02 B7 92
+						39 01 00 00 00 00 02 53 E8
+						39 01 00 00 00 00 03 F0 A5 A5
+						39 01 00 00 00 00 03 51 01 2A
+
+					];
+					qcom,mdss-dsi-panel-hbm-on-command-5 = [
+							/*ELVSS OFF*/
+						39 01 00 00 00 00 03 F0 5A 5A
+						15 01 00 00 00 00 02 B0 08
+						15 01 00 00 00 00 02 B7 12
+						39 01 00 00 00 00 03 F0 A5 A5
+							/*DLY OFF*/
+						39 01 00 00 00 00 03 F0 5A 5A
+						39 01 00 00 00 00 04 B7 00 01 5B
+						39 01 00 00 22 00 03 F0 A5 A5
+							/*HBM ON */
+						15 01 00 00 00 00 02 53 E0
+						39 01 00 00 0E 00 03 51 03 FF
+							/*DLY ON*/
+						39 01 00 00 00 00 03 F0 5A 5A
+						39 01 00 00 00 00 04 B7 00 01 53
+						39 01 00 00 00 00 03 F0 A5 A5
+					];
+					qcom,mdss-dsi-panel-hbm-off-command = [
+							/*HBM off */
+						15 01 00 00 00 00 02 53 20
+					];
+					qcom,mdss-dsi-panel-hbm-max-brightness-command-on = [
+						39 01 00 00 00 00 03 F0 5A 5A
+						15 01 00 00 00 00 02 B0 07
+						15 01 00 00 00 00 02 B7 7F
+						15 01 00 00 00 00 02 B0 08
+						15 01 00 00 80 00 02 B7 92
+						39 01 00 00 40 00 02 53 E8
+						39 01 00 00 80 00 03 F0 A5 A5
+						39 01 00 00 00 00 03 51 03 FF
+					];
+					qcom,mdss-dsi-panel-hbm-max-brightness-command-off = [
+						39 01 00 00 00 00 03 F0 5A 5A
+						15 01 00 00 00 00 02 B0 07
+						15 01 00 00 40 00 02 B7 7F
+						15 01 00 00 00 00 02 B0 08
+						15 01 00 00 40 00 02 B7 92
+						39 01 00 00 00 00 03 F0 A5 A5
+						39 01 00 00 10 00 02 53 28
+					];
+					qcom,mdss-dsi-seed-command = [
+						29 01 00 00 00 00 02 81 90
+						29 01 00 00 00 00 03 F0 5A 5A
+						29 01 00 00 00 00 02 B0 02
+						29 01 00 00 00 00 16 B1 B4 02 04 05 FF 02 00 00 FF 00 FF FF F0 00 F0 E0 E1 18 FF F3 F8
+						29 01 00 00 00 00 03 B1 00 00
+						29 01 00 00 00 00 03 F0 A5 A5
+						];
+
+					qcom,mdss-dsi-panel-command = [
+						29 01 00 00 00 00 02 81 90
+						29 01 00 00 00 00 03 F0 5A 5A
+						29 01 00 00 00 00 02 B0 02
+						29 01 00 00 00 00 16 B1 B4 02 04 05 FF 02 00 00 FF 00 FF FF F0 00 F0 E0 E1 18 FF F3 F8
+						29 01 00 00 00 00 03 B1 00 00
+						29 01 00 00 00 00 03 F0 A5 A5
+						];
+
+					qcom,mdss-dsi-panel-command-state = "dsi_lp_mode";
+					qcom,mdss-dsi-seed-command-state = "dsi_lp_mode";
+					qcom,mdss-dsi-hbm-on-command-state = "dsi_hs_mode";
+					qcom,mdss-dsi-panel-hbm-on-command-5-state = "dsi_hs_mode";
+					qcom,mdss-dsi-panel-hbm-max-brightness-command-on-state = "dsi_lp_mode";
+					qcom,mdss-dsi-panel-hbm-max-brightness-command-off-state = "dsi_lp_mode";
+					qcom,mdss-dsi-hbm-off-command-state = "dsi_hs_mode";
+
+					qcom,mdss-dsi-panel-aod-on-command-1 = [
+						/* 10nit */
+						15 01 00 00 00 00 02 53 23
+					];
+					qcom,mdss-dsi-panel-aod-on-command-2 = [
+					];
+					qcom,mdss-dsi-panel-aod-on-command-3 = [
+						/* 50nit */
+						15 01 00 00 00 00 02 53 22
+					];
+					qcom,mdss-dsi-panel-aod-on-command-4 = [
+					];
+					qcom,mdss-dsi-panel-aod-on-command-5 = [
+						/* 50nit */
+						39 01 00 00 00 00 03 9F A5 A5
+						05 01 00 00 0A 00 01 28
+						05 01 00 00 78 00 01 10
+						05 01 00 00 05 00 01 11
+						39 01 00 00 00 00 03 9F 5A 5A
+						39 01 00 00 00 00 03 F0 5A 5A
+						15 01 00 00 00 00 02 B0 01
+						15 01 00 00 64 00 02 CD 02
+						15 01 00 00 00 00 02 53 22
+						15 01 00 00 00 00 02 B0 A5
+						15 01 00 00 00 00 02 C7 00
+						39 01 00 00 00 00 03 F0 A5 A5
+						39 01 00 00 00 00 03 9F A5 A5
+						05 01 00 00 00 00 01 12
+						05 01 00 00 00 00 01 29
+						39 01 00 00 00 00 03 9F 5A 5A
+					];
+					qcom,mdss-dsi-panel-aod-off-command = [
+						39 01 00 00 00 00 03 9F A5 A5
+						05 01 00 00 0A 00 01 28
+						39 01 00 00 00 00 03 9F 5A 5A
+						39 01 00 00 00 00 03 F0 5A 5A
+						15 01 00 00 00 00 02 B0 01
+						15 01 00 00 64 00 02 CD 01
+						15 01 00 00 00 00 02 53 28
+						39 01 00 00 00 00 03 F0 A5 A5
+						39 01 00 00 00 00 03 9F A5 A5
+						05 01 00 00 00 00 01 13
+						05 01 00 00 00 00 01 29
+						39 01 00 00 00 00 03 9F 5A 5A
+					];
+					qcom,mdss-dsi-panel-aod-off-samsung-command = [
+						39 01 00 00 00 00 03 9F A5 A5
+						05 01 00 00 0A 00 01 28
+						39 01 00 00 00 00 03 9F 5A 5A
+						39 01 00 00 00 00 03 F0 5A 5A
+						15 01 00 00 00 00 02 B0 01
+						15 01 00 00 64 00 02 CD 01
+						15 01 00 00 00 00 02 53 28
+						39 01 00 00 00 00 03 F0 A5 A5
+						39 01 00 00 00 00 03 9F A5 A5
+						05 01 00 00 00 00 01 13
+						05 01 00 00 00 00 01 29
+						39 01 00 00 00 00 03 9F 5A 5A
+					];
+					qcom,mdss-dsi-panel-aod-off-new-command = [
+						39 01 00 00 00 00 03 9F A5 A5
+						05 01 00 00 0A 00 01 28
+						39 01 00 00 00 00 03 9F 5A 5A
+						39 01 00 00 00 00 03 F0 5A 5A
+						15 01 00 00 00 00 02 B0 01
+						15 01 00 00 64 00 02 CD 01
+						15 01 00 00 00 00 02 53 28
+						39 01 00 00 00 00 03 F0 A5 A5
+						39 01 00 00 00 00 03 9F A5 A5
+						05 01 00 00 00 00 01 13
+						05 01 00 00 00 00 01 29
+						39 01 00 00 00 00 03 9F 5A 5A
+					];
+					qcom,mdss-dsi-panel-aod-off-new-command-state = "dsi_lp_mode";
+					qcom,mdss-dsi-panel-aod-off-samsung-command-state = "dsi_lp_mode";
+					qcom,mdss-dsi-panel-aod-off-hbm-on-command = [
+						/*ELVSS OFF*/
+						39 01 00 00 00 00 03 F0 5A 5A
+						15 01 00 00 00 00 02 B0 07
+						15 01 00 00 00 00 02 B7 01
+						15 01 00 00 00 00 02 B0 08
+						15 01 00 00 00 00 02 B7 12
+						39 01 00 00 10 00 03 F0 A5 A5
+						    /*DLY OFF*/
+						39 01 00 00 00 00 03 F0 5A 5A
+						39 01 00 00 00 00 04 B7 00 01 5B
+						39 01 00 00 00 00 03 F0 A5 A5
+						15 01 00 00 00 00 02 53 E0
+						39 01 00 00 0E 00 03 51 03 FF
+							/*DLY ON*/
+						39 01 00 00 00 00 03 F0 5A 5A
+						39 01 00 00 00 00 04 B7 00 01 53
+						39 01 00 00 00 00 03 F0 A5 A5
+					];
+					qcom,mdss-dsi-panel-aod-off-hbm-on-command-state = "dsi_lp_mode";
+					qcom,mdss-dsi-panel-real-aod-off-hbm-on-command = [
+						/*aod off*/
+						39 01 00 00 00 00 03 9F A5 A5
+						05 01 00 00 0A 00 01 28
+						39 01 00 00 00 00 03 9F 5A 5A
+						39 01 00 00 00 00 03 F0 5A 5A
+						15 01 00 00 00 00 02 B0 01
+						15 01 00 00 64 00 02 CD 01
+						15 01 00 00 00 00 02 53 28
+						39 01 00 00 00 00 03 F0 A5 A5
+						39 01 00 00 00 00 03 9F A5 A5
+						05 01 00 00 00 00 01 13
+						05 01 00 00 00 00 01 29
+						39 01 00 00 00 00 03 9F 5A 5A
+						/*hbm on*/
+							/*ELVSS OFF*/
+						39 00 00 00 00 00 03 F0 5A 5A
+						15 00 00 00 00 00 02 B0 08
+						15 00 00 00 00 00 02 B7 12
+						39 00 00 00 00 00 03 F0 A5 A5
+							/*DLY OFF*/
+						39 00 00 00 00 00 03 F0 5A 5A
+						39 00 00 00 00 00 04 B7 00 01 5B
+						39 00 00 00 00 00 03 F0 A5 A5
+							/*HBM ON */
+						15 00 00 00 00 00 02 53 E0
+						39 01 00 00 00 00 03 51 03 FF
+							/*DLY OFF*/
+						39 00 00 00 00 00 03 F0 5A 5A
+						39 00 00 00 00 00 04 B7 00 01 53
+						39 01 00 00 00 00 03 F0 A5 A5
+					];
+					qcom,mdss-dsi-panel-real-aod-off-hbm-on-command-state = "dsi_hs_mode";
+					qcom,mdss-dsi-panel-hbm-off-aod-on-command = [
+						39 01 00 00 00 00 03 F0 5A 5A
+						39 01 00 00 00 00 04 B7 00 01 5B
+						39 01 00 00 00 00 03 F0 A5 A5
+						39 01 00 00 00 00 02 53 20
+						/*DLY ON*/
+						39 01 00 00 00 00 03 F0 5A 5A
+						39 01 00 00 00 00 04 B7 00 01 53
+						39 01 00 00 00 00 03 F0 A5 A5
+					];
+					qcom,mdss-dsi-panel-hbm-off-aod-on-command-state = "dsi_lp_mode";
+					qcom,mdss-dsi-panel-aod-on-command-1-state = "dsi_lp_mode";
+					qcom,mdss-dsi-panel-aod-on-command-2-state = "dsi_lp_mode";
+					qcom,mdss-dsi-panel-aod-on-command-3-state = "dsi_lp_mode";
+					qcom,mdss-dsi-panel-aod-on-command-4-state = "dsi_lp_mode";
+					qcom,mdss-dsi-panel-aod-on-command-5-state = "dsi_lp_mode";
+					qcom,mdss-dsi-aod-on-command-state = "dsi_lp_mode";
+					qcom,mdss-dsi-aod-off-command-state = "dsi_lp_mode";
+					qcom,mdss-dsi-aod-mode-command-state = "dsi_lp_mode";
+					qcom,mdss-dsi-panel-serial-num-command = [
+						06 01 00 00 00 00 01 A1
+					];
+					qcom,mdss-dsi-panel-serial-num-command-state = "dsi_lp_mode";
+					qcom,mdss-dsi-panel-display-srgb-color-mode-on-command = [
+
+					39 01 00 00 00 00 02 81 90
+					39 01 00 00 00 00 03 f0 5A 5A
+					39 01 00 00 00 00 02 B0 02
+					39 01 00 00 00 00 16 B1 A7 07 05 48 D5 14 06 09 A7 54 EB CB C1 14 C4 E8 E2 1A FF FF E0
+					39 01 00 00 00 00 03 B1 00 00
+					39 01 00 00 00 00 03 f0 A5 A5
+
+					];
+					qcom,mdss-dsi-panel-display-p3-mode-on-command = [
+					39 01 00 00 00 00 02 81 90
+					39 01 00 00 00 00 03 f0 5A 5A
+					39 01 00 00 00 00 02 B0 02
+					39 01 00 00 00 00 16 B1 FF 00 00 12 F0 00 02 02 e9 19 FF FC ED 03 EC FC F9 00 FF FF FD
+					39 01 00 00 00 00 03 B1 00 00
+					39 01 00 00 00 00 03 f0 A5 A5
+					];
+					qcom,mdss-dsi-panel-display-wide-color-mode-on-command = [
+						39 01 00 00 02 00 02 81 90
+						39 01 00 00 00 00 03 f0 5A 5A
+						39 01 00 00 00 00 02 B0 02
+						39 01 00 00 00 00 16 B1 FF 00 00 00 FF 00 00 00 FF 00 FF FF FF 00 FF FF FF 00 FF FF FF
+						39 01 00 00 00 00 03 B1 00 00
+						39 01 00 00 00 00 03 f0 A5 A5
+					];
+					qcom,mdss-dsi-panel-dci-p3-off-command = [
+						39 01 00 00 00 00 03 F0 5A 5A
+						39 01 00 00 00 00 03 B1 00 01
+						39 01 00 00 00 00 03 F0 A5 A5
+					];
+					qcom,mdss-dsi-customer-srgb-enable-command = [
+					39 01 00 00 00 00 02 81 90
+					39 01 00 00 00 00 03 f0 5A 5A
+					39 01 00 00 00 00 02 B0 02
+					39 01 00 00 00 00 16 B1 A7 07 05 48 D5 14 06 09 A7 54 EB CB C1 14 C4 E8 E2 1A FF FF E0
+					39 01 00 00 00 00 03 B1 00 00
+					39 01 00 00 00 00 03 f0 A5 A5
+					];
+					qcom,mdss-dsi-customer-p3-enable-command = [
+					39 01 00 00 00 00 02 81 90
+					39 01 00 00 00 00 03 f0 5A 5A
+					39 01 00 00 00 00 02 B0 02
+					39 01 00 00 00 00 16 B1 FF 00 00 12 F0 00 02 02 e9 19 FF FC ED 03 EC FC F9 00 FF FF FD
+					39 01 00 00 00 00 03 B1 00 00
+					39 01 00 00 00 00 03 f0 A5 A5
+					];
+					qcom,mdss-dsi-customer-p3-enable-command-state  = "dsi_lp_mode";
+					qcom,mdss-dsi-customer-srgb-enable-command-state  = "dsi_lp_mode";
+					qcom,mdss-dsi-laoding-effect-enable-command-state  = "dsi_lp_mode";
+					qcom,mdss-dsi-laoding-effect-disable-command-state  = "dsi_lp_mode";
+					qcom,mdss-dsi-panel-display-srgb-color-mode-on-command-state = "dsi_lp_mode";
+					qcom,mdss-dsi-panel-display-p3-mode-on-command-state = "dsi_lp_mode";
+					qcom,mdss-dsi-panel-display-wide-color-mode-on-command-state = "dsi_lp_mode";
+					qcom,mdss-dsi-panel-night-mode-on-command-state = "dsi_lp_mode";
+					qcom,mdss-dsi-panel-dci-p3-off-command-state = "dsi_lp_mode";
+
+					qcom,mdss-dsi-panel-adaption-mode-on-command-state = "dsi_lp_mode";
+					qcom,mdss-dsi-panel-adaption-mode-off-command-state = "dsi_lp_mode";
+					qcom,mdss-dsi-panel-status-command = [06 01 00 01 05 00 02 0E 08];
+					qcom,mdss-dsi-panel-status-command-state = "dsi_lp_mode";
+					qcom,mdss-dsi-panel-id-command = [06 01 00 01 05 00 02 DC 08];
+					qcom,mdss-dsi-panel-id-command-state = "dsi_lp_mode";
+					qcom,mdss-dsi-panel-id1-command = [06 01 00 01 05 00 02 0A 08];
+					qcom,mdss-dsi-panel-id1-command-state = "dsi_lp_mode";
+					qcom,mdss-dsi-panel-id2-command = [06 01 00 01 05 00 02 0E 08];
+					qcom,mdss-dsi-panel-id2-command-state = "dsi_lp_mode";
+					qcom,mdss-dsi-panel-id3-command = [06 01 00 01 05 00 02 E0 08];
+					qcom,mdss-dsi-panel-id3-command-state = "dsi_lp_mode";
+					qcom,mdss-dsi-panel-id4-command = [06 01 00 01 05 00 02 0F 08];
+					qcom,mdss-dsi-panel-id4-command-state = "dsi_lp_mode";
+					qcom,mdss-dsi-panel-id5-command = [06 01 00 01 05 00 02 E3 08];
+					qcom,mdss-dsi-panel-id5-command-state = "dsi_lp_mode";
+					qcom,mdss-dsi-panel-id6-command = [06 01 00 01 05 00 02 E5 08];
+					qcom,mdss-dsi-panel-id6-command-state = "dsi_lp_mode";
+					qcom,mdss-dsi-panel-id7-command = [06 01 00 01 05 00 02 FB 08];
+					qcom,mdss-dsi-panel-id7-command-state = "dsi_lp_mode";
+					qcom,mdss-dsi-panel-hbm-level1-command = [15 01 00 00 00 00 02 B0 08];
+					qcom,mdss-dsi-panel-hbm-level1-command-state = "dsi_lp_mode";
+					qcom,mdss-dsi-panel-hbm-read-command = [06 01 00 01 05 00 02 B7 08];
+					qcom,mdss-dsi-panel-hbm-read-command-state = "dsi_lp_mode";
+					qcom,mdss-dsi-panel-read-register-open-command = [
+						39 01 00 00 00 00 03 FC 5A 5A];
+					qcom,mdss-dsi-panel-read-register-close-command = [
+						39 01 00 00 00 00 03 FC A5 A5];
+					qcom,mdss-dsi-panel-read-register-open-command-state  = "dsi_lp_mode";
+					qcom,mdss-dsi-panel-read-register-close-command-state = "dsi_lp_mode";
+					qcom,mdss-dsi-panel-read-hbm-elvss-open-command = [
+						39 01 00 00 00 00 03 F0 5A 5A];
+					qcom,mdss-dsi-panel-read-hbm-elvss-close-command = [
+						39 01 00 00 00 00 03 F0 A5 A5];
+					qcom,mdss-dsi-panel-read-hbm-elvss-open-command-state  = "dsi_lp_mode";
+					qcom,mdss-dsi-panel-read-hbm-elvss-close-command-state = "dsi_lp_mode";
+					qcom,mdss-dsi-panel-hbm-diming-on-command =  [39 01 00 00 00 00 02 B7 92];
+					qcom,mdss-dsi-panel-hbm-diming-on-command-state = "dsi_lp_mode";
+					qcom,mdss-dsi-panel-hbm-diming-off-command = [39 01 00 00 00 00 02 B7 12];
+					qcom,mdss-dsi-panel-hbm-diming-off-command-state = "dsi_lp_mode";
+
+
+					};
+			};
+		};
+	};
+
+	smmu_sde_unsec: qcom,smmu_sde_unsec_cb {
+		compatible = "qcom,smmu_sde_unsec";
+		iommus = <&apps_smmu 0x880 0x8>,
+			 <&apps_smmu 0xc80 0x8>;
+		qcom,iommu-dma-addr-pool = <0 0x00020000 0 0xfffe0000>;
+		qcom,iommu-faults = "non-fatal";
+		qcom,iommu-earlymap; /* for cont-splash */
+	};
+
+	smmu_sde_sec: qcom,smmu_sde_sec_cb {
+		compatible = "qcom,smmu_sde_sec";
+		iommus = <&apps_smmu 0x881 0x8>,
+		       <&apps_smmu 0xc81 0x8>;
+		qcom,iommu-dma-addr-pool = <0 0x00020000 0 0xfffe0000>;
+		qcom,iommu-faults = "non-fatal";
+		qcom,iommu-vmid = <0xa>; /* VMID_CP_PIXEL */
+	};
+
+	mdss_dsi0: qcom,mdss_dsi_ctrl0@ae94000 {
+		compatible = "qcom,dsi-ctrl-hw-v2.2";
+		label = "dsi-ctrl-0";
+		cell-index = <0>;
+		/* 5.15 accesses MISC_CMD at offset 0, not GDSCR + 0x5000. */
+		reg = <0x0 0xae94000 0x0 0x400>,
+		      <0x0 0xaf08000 0x0 0x4>;
+		reg-names = "dsi_ctrl", "disp_cc_base";
+		interrupt-parent = <&mdss_sde>;
+		interrupts = <4 0>;
+
+		clocks = <&dispcc DISP_CC_MDSS_BYTE0_CLK>,
+			<&dispcc DISP_CC_MDSS_BYTE0_CLK_SRC>,
+			<&dispcc DISP_CC_MDSS_BYTE0_INTF_CLK>,
+			<&dispcc DISP_CC_MDSS_PCLK0_CLK>,
+			<&dispcc DISP_CC_MDSS_PCLK0_CLK_SRC>,
+			<&dispcc DISP_CC_MDSS_ESC0_CLK>;
+		clock-names = "byte_clk", "byte_clk_rcg",
+				"byte_intf_clk", "pixel_clk",
+				"pixel_clk_rcg", "esc_clk";
+
+		vdda-1p2-supply = <&vdda_mipi_dsi0_1p2>;
+		qcom,null-insertion-enabled;
+
+		qcom,ctrl-supply-entries {
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			qcom,ctrl-supply-entry@0 {
+				reg = <0>;
+				qcom,supply-name = "vdda-1p2";
+				qcom,supply-min-voltage = <1200000>;
+				qcom,supply-max-voltage = <1200000>;
+				qcom,supply-enable-load = <21800>;
+				qcom,supply-disable-load = <4>;
+			};
+		};
+	};
+
+	mdss_dsi_phy0: qcom,mdss_dsi_phy0@ae94400 {
+		compatible = "qcom,dsi-phy-v3.0";
+		label = "dsi-phy-0";
+		cell-index = <0>;
+		reg = <0x0 0xae94400 0x0 0x7c0>,
+		      <0x0 0xae94a00 0x0 0x1e0>,
+		      <0x0 0xae94200 0x0 0x100>;
+		reg-names = "dsi_phy", "pll_base", "dyn_refresh_base";
+		pll-label = "dsi_pll_10nm";
+		#clock-cells = <1>;
+
+		power-domains = <&dispcc MDSS_GDSC>;
+
+		qcom,dsi-pll-ssc-en;
+		qcom,dsi-pll-ssc-mode = "down-spread";
+		qcom,ssc-frequency-hz = <33000>;
+
+		vdda-0p9-supply = <&vdda_mipi_dsi0_pll>;
+		qcom,platform-strength-ctrl = [55 03
+						55 03
+						55 03
+						55 03
+						55 00];
+		qcom,platform-lane-config = [00 00 00 00
+						00 00 00 00
+						00 00 00 00
+						00 00 00 00
+						00 00 00 80];
+
+		qcom,phy-supply-entries {
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			qcom,phy-supply-entry@0 {
+				reg = <0>;
+				qcom,supply-name = "vdda-0p9";
+				qcom,supply-min-voltage = <880000>;
+				qcom,supply-max-voltage = <880000>;
+				qcom,supply-enable-load = <36000>;
+				qcom,supply-disable-load = <32>;
+			};
+		};
+	};
+
+	/*
+	 * In the 5.15 display driver the 10 nm PLL is no longer a separate
+	 * platform device: dsi_phy_probe() passes the PHY device to
+	 * dsi_pll_init(), which registers dsi0_phy_pll_out_byteclk (clock 0)
+	 * and dsi0_phy_pll_out_dsiclk (clock 1) on the PHY node itself.
+	 * The 4.19 tree had a standalone qcom,mdss_dsi_pll node with a
+	 * different clock numbering; the two clocks are therefore taken
+	 * from mdss_dsi_phy0 here and in the dispcc parent list below.
+	 */
+
+	sde_dsi: qcom,dsi-display-primary {
+		compatible = "qcom,dsi-display";
+		label = "primary";
+
+		qcom,dsi-ctrl = <&mdss_dsi0>;
+		qcom,dsi-phy = <&mdss_dsi_phy0>;
+
+		/*
+		 * The SDE driver looks these clocks up by the names below;
+		 * the provider is the DSI PHY, which registers the 10 nm PLL
+		 * outputs at indices 0 (byte) and 1 (pixel).
+		 */
+		clocks = <&mdss_dsi_phy0 0>,
+			 <&mdss_dsi_phy0 1>;
+		clock-names = "pll_byte", "pll_dsi";
+
+		pinctrl-names = "panel_active", "panel_suspend";
+		pinctrl-0 = <&sde_dsi_active &sde_te_active &esd_check_active>;
+		pinctrl-1 = <&sde_dsi_suspend &sde_te_suspend &esd_check_suspend>;
+
+		qcom,platform-te-gpio = <&tlmm 30 0>;
+		qcom,panel-te-source = <0>;
+
+		vddio-supply = <&vreg_l14a_1p88>;
+
+		qcom,mdp = <&mdss_sde>;
+		qcom,dsi-default-panel = <&dsi_samsung_s6e3fc2x01_cmd>;
+	};
+
+};
+
+&tlmm {
+	sde_dsi_active: sde_dsi_active {
+		mux {
+			pins = "gpio6", "gpio25", "gpio26";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio6", "gpio25", "gpio26";
+			drive-strength = <8>;	/* 8 mA */
+			bias-disable;
+		};
+	};
+
+	sde_dsi_suspend: sde_dsi_suspend {
+		mux {
+			pins = "gpio6", "gpio25", "gpio26";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio6", "gpio25", "gpio26";
+			drive-strength = <2>;	/* 2 mA */
+			bias-pull-down;
+		};
+	};
+
+	sde_te_active: sde_te_active {
+		mux {
+			pins = "gpio10";
+			function = "mdp_vsync";
+		};
+
+		config {
+			pins = "gpio10";
+			drive-strength = <2>;	/* 2 mA */
+			bias-pull-down;
+		};
+	};
+
+	sde_te_suspend: sde_te_suspend {
+		mux {
+			pins = "gpio10";
+			function = "mdp_vsync";
+		};
+
+		config {
+			pins = "gpio10";
+			drive-strength = <2>;	/* 2 mA */
+			bias-pull-down;
+		};
+	};
+
+	esd_check_active: esd_check_active {
+		mux {
+			pins = "gpio30";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio30";
+			drive-strength = <2>;
+			bias-pull-down;
+			input-enable;
+		};
+	};
+
+	esd_check_suspend: esd_check_suspend {
+		mux {
+			pins = "gpio30";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio30";
+			drive-strength = <2>;
+			bias-pull-down;
+			input-enable;
+		};
+	};
+};
+
+/*
+ * dispcc takes its DSI byte/pixel clock parents from the 4.19 PLL
+ * provider; the upstream PHY node does not register them.
+ */
+&dispcc {
+	clocks = <&rpmhcc RPMH_CXO_CLK>,
+		 <&gcc GCC_DISP_GPLL0_CLK_SRC>,
+		 <&gcc GCC_DISP_GPLL0_DIV_CLK_SRC>,
+		 <&mdss_dsi_phy0 0>,
+		 <&mdss_dsi_phy0 1>,
+		 <0>,
+		 <0>,
+		 <0>,
+		 <0>;
+};
+
+&mdss {
+	status = "disabled";
+};
+
+&dsi0 {
+	status = "disabled";
+};
+
+&dsi0_phy {
+	status = "disabled";
+};
+
+&dsi1 {
+	status = "disabled";
+};
+
+&dsi1_phy {
+	status = "disabled";
+};
+
+&dsi_samsung_s6e3fc2x01_cmd {
+	qcom,panel-supply-entries = <&dsi_panel_pwr_supply_no_labibb_2>;
+	qcom,dsi-select-clocks = "pll_byte", "pll_dsi";
+	oplus,mdss-dsi-vendor-name = "SAMSUNG";
+	oplus,mdss-dsi-manufacture = "SAMSUNG";
+	qcom,mdss-dsi-bl-pmic-control-type = "bl_ctrl_dcs";
+	qcom,mdss-brightness-max-level = <1023>;
+	qcom,mdss-dsi-bl-min-level = <1>;
+	qcom,mdss-dsi-bl-max-level = <1023>;
+	qcom,platform-reset-gpio = <&tlmm 6 0>;
+	qcom,mdss-dsi-t-clk-post = <0x0e>;
+	qcom,mdss-dsi-t-clk-pre = <0x35>;
+
+	qcom,mdss-dsi-display-timings {
+		timing@0 {
+			qcom,mdss-dsi-panel-phy-timings =
+					[00 22 09 09 25 24 09 09 06 03 04 00];
+			qcom,display-topology = <1 0 1>;
+			qcom,default-topology-index = <0>;
+		};
+	};
+};
