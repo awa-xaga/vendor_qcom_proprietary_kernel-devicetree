@@ -1,0 +1,21 @@
+// SPDX-License-Identifier: GPL-2.0-only
+
+&{/reserved-memory} {
+	/* Default contiguous pool from the SDM845 4.19 device tree. */
+	system_cma: linux,cma {
+		compatible = "shared-dma-pool";
+		alloc-ranges = <0 0 0 0xffffffff>;
+		reusable;
+		alignment = <0 0x400000>;
+		size = <0 0x2000000>;
+		linux,cma-default;
+	};
+};
+
+&soc {
+	/* The fastmap DMA pool must be ready before the SMMU probes. */
+	iommu-dma {
+		compatible = "qcom,iommu-dma";
+		memory-region = <&system_cma>;
+	};
+};

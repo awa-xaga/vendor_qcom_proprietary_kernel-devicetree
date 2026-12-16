@@ -8,23 +8,177 @@
 /dts-v1/;
 
 #include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/iio/qti_power_supply_iio.h>
 #include <dt-bindings/input/linux-event-codes.h>
 #include <dt-bindings/regulator/qcom,rpmh-regulator.h>
+
+/* [HACK] Vendor fstab and file contexts use /devices/platform/soc instead of soc@0. */
+#ifndef SDM845_SOC_NODE
+#define SDM845_SOC_NODE soc
+#endif
 
 #include "sdm845.dtsi"
 #include "pm8998.dtsi"
 #include "pmi8998.dtsi"
+#include "sdm845-camera.dtsi"
 
 /delete-node/ &rmtfs_mem;
+/delete-node/ &cdsp_mem;
+/delete-node/ &mba_region;
+/delete-node/ &slpi_mem;
+/delete-node/ &spss_mem;
 
 / {
 	aliases {
 		serial0 = &uart9;
 		hsuart0 = &uart6;
+		ufshc1 = &ufs_mem_hc;
 	};
 
 	chosen {
 		stdout-path = "serial0:115200n8";
+	};
+
+	/*
+	 * Legacy /dev/ion ABI front-end (drivers/dma-buf/ion-legacy-compat.c).  Heap
+	 * IDs, masks and ioctls match the SDM845 4.19 vendor kernel; the driver
+	 * maps each legacy heap ID onto a real DMA-BUF heap rather than
+	 * implementing a second allocator.  No heap data is described here
+	 * because the compatibility driver is the authority for the mapping.
+	 */
+	qcom,ion {
+		compatible = "qcom,msm-ion";
+	};
+
+	/*
+	 * DMA-BUF heaps.  The 4.19 userspace chooses a content-protection
+	 * endpoint with ION_FLAG_CP_* at allocation time, so the legacy ION
+	 * front-end needs one secure system heap per VMID.  Request that full
+	 * set for this board; the heaps themselves are real QCOM DMA-BUF
+	 * heaps that hyp-assign pages through the TZ.
+	 */
+	qcom,dma-heaps {
+		compatible = "qcom,dma-heaps";
+		qcom,legacy-ion-heaps;
+	};
+
+	/*
+	 * Downstream QTI FastRPC compute nodes.  The 5.15 upstream
+	 * "qcom,fastrpc" bindings are not used because the stock vendor
+	 * libadsprpc.so talks to /dev/adsprpc-smd through the downstream
+	 * driver.  Context-bank labels must match the driver's channel names
+	 * ("cdsprpc-smd" for CDSP, "adsprpc-smd" for ADSP).
+	 */
+	qcom,msm-adsprpc-mem {
+		compatible = "qcom,msm-adsprpc-mem-region";
+		memory-region = <&fastrpc_mem>;
+	};
+
+	qcom,msm_fastrpc {
+		compatible = "qcom,msm-fastrpc-compute";
+		qcom,rpc-latency-us = <611>;
+		qcom,qos-cores = <0 1 2 3>;
+
+		qcom,msm_fastrpc_compute_cb1 {
+			compatible = "qcom,msm-fastrpc-compute-cb";
+			label = "cdsprpc-smd";
+			iommus = <&apps_smmu 0x1401 0x30>;
+			qcom,iommu-dma-addr-pool = <0 0x80000000 0 0x78000000>;
+			qcom,iommu-faults = "stall-disable", "HUPCF";
+			dma-coherent;
+		};
+		qcom,msm_fastrpc_compute_cb2 {
+			compatible = "qcom,msm-fastrpc-compute-cb";
+			label = "cdsprpc-smd";
+			iommus = <&apps_smmu 0x1402 0x30>;
+			qcom,iommu-dma-addr-pool = <0 0x80000000 0 0x78000000>;
+			qcom,iommu-faults = "stall-disable", "HUPCF";
+			dma-coherent;
+		};
+		qcom,msm_fastrpc_compute_cb3 {
+			compatible = "qcom,msm-fastrpc-compute-cb";
+			label = "cdsprpc-smd";
+			iommus = <&apps_smmu 0x1403 0x30>;
+			qcom,iommu-dma-addr-pool = <0 0x80000000 0 0x78000000>;
+			qcom,iommu-faults = "stall-disable", "HUPCF";
+			dma-coherent;
+		};
+		qcom,msm_fastrpc_compute_cb4 {
+			compatible = "qcom,msm-fastrpc-compute-cb";
+			label = "cdsprpc-smd";
+			iommus = <&apps_smmu 0x1404 0x30>;
+			qcom,iommu-dma-addr-pool = <0 0x80000000 0 0x78000000>;
+			qcom,iommu-faults = "stall-disable", "HUPCF";
+			dma-coherent;
+		};
+		qcom,msm_fastrpc_compute_cb5 {
+			compatible = "qcom,msm-fastrpc-compute-cb";
+			label = "cdsprpc-smd";
+			iommus = <&apps_smmu 0x1405 0x30>;
+			qcom,iommu-dma-addr-pool = <0 0x80000000 0 0x78000000>;
+			qcom,iommu-faults = "stall-disable", "HUPCF";
+			dma-coherent;
+		};
+		qcom,msm_fastrpc_compute_cb6 {
+			compatible = "qcom,msm-fastrpc-compute-cb";
+			label = "cdsprpc-smd";
+			iommus = <&apps_smmu 0x1406 0x30>;
+			qcom,iommu-dma-addr-pool = <0 0x80000000 0 0x78000000>;
+			qcom,iommu-faults = "stall-disable", "HUPCF";
+			dma-coherent;
+		};
+		qcom,msm_fastrpc_compute_cb7 {
+			compatible = "qcom,msm-fastrpc-compute-cb";
+			label = "cdsprpc-smd";
+			iommus = <&apps_smmu 0x1407 0x30>;
+			qcom,iommu-dma-addr-pool = <0 0x80000000 0 0x78000000>;
+			qcom,iommu-faults = "stall-disable", "HUPCF";
+			dma-coherent;
+		};
+		qcom,msm_fastrpc_compute_cb8 {
+			compatible = "qcom,msm-fastrpc-compute-cb";
+			label = "cdsprpc-smd";
+			iommus = <&apps_smmu 0x1408 0x30>;
+			qcom,iommu-dma-addr-pool = <0 0x80000000 0 0x78000000>;
+			qcom,iommu-faults = "stall-disable", "HUPCF";
+			dma-coherent;
+		};
+		qcom,msm_fastrpc_compute_cb9 {
+			compatible = "qcom,msm-fastrpc-compute-cb";
+			label = "cdsprpc-smd";
+			qcom,secure-context-bank;
+			iommus = <&apps_smmu 0x1409 0x30>;
+			qcom,iommu-dma-addr-pool = <0 0x60000000 0 0x78000000>;
+			qcom,iommu-faults = "stall-disable", "HUPCF";
+			qcom,iommu-vmid = <0xA>;	/* VMID_CP_PIXEL */
+			dma-coherent;
+		};
+		qcom,msm_fastrpc_compute_cb10 {
+			compatible = "qcom,msm-fastrpc-compute-cb";
+			label = "cdsprpc-smd";
+			qcom,secure-context-bank;
+			iommus = <&apps_smmu 0x140A 0x30>;
+			qcom,iommu-dma-addr-pool = <0 0x60000000 0 0x78000000>;
+			qcom,iommu-faults = "stall-disable", "HUPCF";
+			qcom,iommu-vmid = <0xA>;	/* VMID_CP_PIXEL */
+			dma-coherent;
+		};
+		qcom,msm_fastrpc_compute_cb11 {
+			compatible = "qcom,msm-fastrpc-compute-cb";
+			label = "adsprpc-smd";
+			iommus = <&apps_smmu 0x1823 0x0>;
+			qcom,iommu-dma-addr-pool = <0 0x80000000 0 0x78000000>;
+			qcom,iommu-faults = "stall-disable", "HUPCF";
+			dma-coherent;
+		};
+		qcom,msm_fastrpc_compute_cb12 {
+			compatible = "qcom,msm-fastrpc-compute-cb";
+			label = "adsprpc-smd";
+			iommus = <&apps_smmu 0x1824 0x0>;
+			qcom,iommu-dma-addr-pool = <0 0x80000000 0 0x78000000>;
+			qcom,iommu-faults = "stall-disable", "HUPCF";
+			dma-coherent;
+		};
 	};
 
 	gpio-keys {
@@ -46,6 +200,20 @@
 			label = "Volume up";
 			linux,code = <KEY_VOLUMEUP>;
 			gpios = <&pm8998_gpio 6 GPIO_ACTIVE_LOW>;
+			debounce-interval = <15>;
+		};
+
+		/*
+		 * Flip-cover hall sensor, from the 4.19 fajita description
+		 * (TLMM GPIO 124, EV_SW/SW_LID, wakeup).  The 4.19 board did
+		 * not assign a pinctrl state; the pin keeps its GPIO function.
+		 */
+		hall-sensor {
+			label = "hallsensor_key";
+			gpios = <&tlmm 124 GPIO_ACTIVE_LOW>;
+			linux,input-type = <EV_SW>;
+			linux,code = <SW_LID>;
+			wakeup-source;
 			debounce-interval = <15>;
 		};
 	};
@@ -86,15 +254,52 @@
 			reg = <0 0x88f00000 0 0x1c00000>;
 		};
 
+		/*
+		 * The OnePlus 4.19 bootloader layout differs from the mainline
+		 * SDM845 reserved regions: the CDSP region is 9 MiB and the
+		 * MBA, SLPI and SPSS regions sit one MiB higher.  The XPU
+		 * configuration of the stock bootloader is tied to this layout,
+		 * so describe the hardware baseline instead of the mainline one.
+		 */
+		cdsp_mem: memory@95d00000 {
+			no-map;
+			reg = <0 0x95d00000 0 0x900000>;
+		};
+
+		mba_region: memory@96600000 {
+			no-map;
+			reg = <0 0x96600000 0 0x200000>;
+		};
+
+		slpi_mem: memory@96800000 {
+			no-map;
+			reg = <0 0x96800000 0 0x1400000>;
+		};
+
+		spss_mem: memory@97c00000 {
+			no-map;
+			reg = <0 0x97c00000 0 0x100000>;
+		};
+
 		ramoops: ramoops@ac300000 {
 			compatible = "ramoops";
 			reg = <0 0xac300000 0 0x400000>;
-			record-size = <0x40000>;
-			console-size = <0x40000>;
-			ftrace-size = <0x40000>;
+			console-size = <0x200000>;
 			pmsg-size = <0x200000>;
-			devinfo-size = <0x1000>;
-			ecc-size = <16>;
+			no-map;
+		};
+
+		/*
+		 * Reusable DMA pool for the downstream QTI FastRPC driver, as
+		 * described by the stock 4.19 device tree.  The ADSP firmware
+		 * region is the separate "adsp_mem" node used by adsp_pas.
+		 */
+		fastrpc_mem: fastrpc_region {
+			compatible = "shared-dma-pool";
+			alloc-ranges = <0 0 0 0xffffffff>;
+			reusable;
+			alignment = <0 0x400000>;
+			size = <0 0x1000000>;
 		};
 	};
 
@@ -141,7 +346,8 @@
 
 &adsp_pas {
 	status = "okay";
-	firmware-name = "qcom/sdm845/oneplus6/adsp.mbn";
+	firmware-name = "adsp.mdt";
+	qcom,late-firmware-mount;
 };
 
 &apps_rsc {
@@ -247,6 +453,30 @@
 			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
 		};
 
+		/*
+		 * Camera rear OIS supply.  The SDM845 4.19 baseline names this
+		 * pm8998_l21 (2.7-2.96 V, LPM default); the 5.15 regulator
+		 * driver exposes it as the pm8998 ldo21 resource.
+		 */
+		vreg_l21a_2p85: ldo21 {
+			regulator-min-microvolt = <2704000>;
+			regulator-max-microvolt = <2960000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_LPM>;
+		};
+
+		/*
+		 * In-display fingerprint sensor supply.  The SDM845 4.19
+		 * baseline names this pm8998_l22 (2.864-3.312 V, LPM default)
+		 * and both the goodix and silead nodes take it as their 3 V
+		 * rail; the 5.15 driver exposes it as the pm8998 ldo22
+		 * resource.
+		 */
+		vreg_l22a_2p864: ldo22 {
+			regulator-min-microvolt = <2864000>;
+			regulator-max-microvolt = <3312000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_LPM>;
+		};
+
 		vdda_qusb_hs0_3p1:
 		vreg_l24a_3p075: ldo24 {
 			regulator-min-microvolt = <3088000>;
@@ -273,6 +503,16 @@
 			regulator-max-microvolt = <3008000>;
 			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
 		};
+
+		/*
+		 * Camera sensor I/O rail (cam_vio).  The SDM845 4.19 baseline
+		 * names this pm8998_lvs1 (fixed 1.8 V switch); the 5.15 driver
+		 * exposes it as the pm8998 lvs1 resource.
+		 */
+		vreg_lvs1a_1p8: lvs1 {
+			regulator-min-microvolt = <1800000>;
+			regulator-max-microvolt = <1800000>;
+		};
 	};
 
 	pmi8998-rpmh-regulators {
@@ -281,7 +521,12 @@
 
 		vdd-bob-supply = <&vph_pwr>;
 
-		vreg_bob: bob {
+		/*
+		 * The SDM845 4.19 baseline refers to this rail as pmi8998_bob;
+		 * keep that label as an alias so the ported camera nodes read
+		 * the same way as the hardware baseline.
+		 */
+		pmi8998_bob: vreg_bob: bob {
 			regulator-min-microvolt = <3312000>;
 			regulator-max-microvolt = <3600000>;
 			regulator-initial-mode = <RPMH_REGULATOR_MODE_AUTO>;
@@ -307,7 +552,18 @@
 
 &cdsp_pas {
 	status = "okay";
-	firmware-name = "qcom/sdm845/oneplus6/cdsp.mbn";
+	firmware-name = "cdsp.mdt";
+	qcom,late-firmware-mount;
+};
+
+&slpi_pas {
+	status = "okay";
+	firmware-name = "slpi.mdt";
+	qcom,late-firmware-mount;
+};
+
+&ssc {
+	status = "okay";
 };
 
 &dsi0 {
@@ -368,8 +624,70 @@
 	};
 };
 
+&i2c7 {
+	status = "okay";
+	/* The built 5.15 GENI-I2C driver matches the downstream spelling. */
+	compatible = "qcom,i2c-geni";
+	clock-names = "se-clk";
+
+	/*
+	 * FSA4480 USB-C analog audio switch on QUPv3 SE7.  On the OnePlus
+	 * 6/6T it routes the USB SBU/DP/DM pairs versus the WCD9341 analog
+	 * headset path, and its PMI8998 GPIO10 line gates that analog path.
+	 * The 4.19 vendor kernel drove the chip from an out-of-tree techpack
+	 * driver; here the in-tree qcom,fsa4480-i2c driver consumes the SMB2
+	 * Type-C accessory mode through the QTI power-supply IIO map.
+	 */
+	fsa4480: fsa4480@42 {
+		compatible = "qcom,fsa4480-i2c";
+		reg = <0x42>;
+
+		qcom,use-power-supply = <1>;
+
+		io-channels = <&pmi8998_charger PSY_IIO_TYPEC_ACCESSORY_MODE>;
+		io-channel-names = "typec_mode";
+
+		mbhc-en-gpios = <&pmi8998_gpio 10 GPIO_ACTIVE_LOW>;
+	};
+};
+
+/*
+ * NXP PN553 NCI controller on QUPv3 SE3 (i2c3) at 0x28.  The 4.19 board
+ * described the same controller through the QTI nq-nci transport, which is
+ * the device the NXP NFC userspace stack opens as /dev/nq-nci.  The eSE
+ * half of the chip is the nxp,p61 SPI device on SE0 and is handled by the
+ * NXP userspace eSE stack.
+ */
+&i2c3 {
+	status = "okay";
+	/* The built 5.15 GENI-I2C driver matches the downstream spelling. */
+	compatible = "qcom,i2c-geni";
+	clock-names = "se-clk";
+	clock-frequency = <400000>;
+
+	nq@28 {
+		compatible = "qcom,nq-nci";
+		reg = <0x28>;
+
+		qcom,nq-irq = <&tlmm 63 0x00>;
+		qcom,nq-ven = <&tlmm 12 0x00>;
+		qcom,nq-firm = <&tlmm 62 0x00>;
+		qcom,nq-clkreq = <&pm8998_gpio 21 0x00>;
+		qcom,nq-esepwr = <&tlmm 116 0x00>;
+
+		interrupt-parent = <&tlmm>;
+		interrupts = <63 IRQ_TYPE_LEVEL_HIGH>;
+		interrupt-names = "nfc_irq";
+
+		pinctrl-names = "nfc_active", "nfc_suspend";
+		pinctrl-0 = <&nfc_int_active &nfc_enable_active &nfc_clk_default>;
+		pinctrl-1 = <&nfc_int_suspend &nfc_enable_suspend>;
+	};
+};
+
 &i2c12 {
 	status = "okay";
+	clock-names = "se-clk";
 	clock-frequency = <400000>;
 
 	synaptics-rmi4-i2c@20 {
@@ -403,11 +721,33 @@
 	};
 };
 
+/*
+ * TI bq27541 external fuel gauge on QUPv3 SE10 (i2c10) at 0x55.  The 4.19
+ * hardware baseline put the same gauge on qupv3_se10_i2c (gpio55/56), which
+ * maps to the 5.15 SE10 instance.  The PMI8998 GEN3 fuel gauge hands its
+ * readings to the battery power supply when the FG node sets
+ * "oem,use_external_fg".
+ */
+&i2c10 {
+	status = "okay";
+	/* The built 5.15 GENI-I2C driver matches the downstream spelling. */
+	compatible = "qcom,i2c-geni";
+	clock-names = "se-clk";
+	clock-frequency = <100000>;
+
+	bq27541_battery: bq27541-battery@55 {
+		status = "okay";
+		compatible = "ti,bq27541-battery";
+		reg = <0x55>;
+		qcom,modify-soc-smooth;
+	};
+};
+
 &ipa {
 	status = "okay";
 
 	memory-region = <&ipa_fw_mem>;
-	firmware-name = "qcom/sdm845/oneplus6/ipa_fws.mbn";
+	firmware-name = "ipa_fws.mdt";
 };
 
 &mdss {
@@ -421,10 +761,19 @@
 /* Modem/wifi*/
 &mss_pil {
 	status = "okay";
-	firmware-name = "qcom/sdm845/oneplus6/mba.mbn", "qcom/sdm845/oneplus6/modem.mbn";
+	firmware-name = "mba.mbn", "modem.mdt";
 };
 
 &pm8998_gpio {
+	nfc_clk_default: nfc-clk-default {
+		pinconf {
+			pins = "gpio21";
+			function = "normal";
+			input-enable;
+			power-source = <1>;
+		};
+	};
+
 	volume_down_gpio: pm8998_gpio5 {
 		pinconf {
 			pins = "gpio5";
@@ -455,9 +804,9 @@
 };
 
 &qup_i2c12_default {
-	mux {
+	/* The base pinmux group already owns the QUP12 pins; add only pinconf. */
+	pinconf {
 		pins = "gpio49", "gpio50";
-		function = "qup12";
 		drive-strength = <2>;
 		bias-disable;
 	};
@@ -521,7 +870,7 @@
 		 * This path is relative to the qca/
 		 * subdir under lib/firmware.
 		 */
-		firmware-name = "oneplus6/crnv21.bin";
+		firmware-name = "crnv21.bin";
 
 		vddio-supply = <&vreg_s4a_1p8>;
 		vddxo-supply = <&vreg_l7a_1p8>;
@@ -536,20 +885,150 @@
 	status = "okay";
 };
 
+&gcc {
+	power-domains = <&rpmhpd SDM845_CX>, <&rpmhpd SDM845_CX_AO>;
+	power-domain-names = "vdd_cx", "vdd_cx_ao";
+};
+
+&dispcc {
+	power-domains = <&rpmhpd SDM845_CX>;
+	power-domain-names = "vdd_cx";
+};
+
+&gpucc {
+	power-domains = <&rpmhpd SDM845_CX>, <&rpmhpd SDM845_MX>,
+			<&rpmhpd SDM845_GFX>;
+	power-domain-names = "vdd_cx", "vdd_mx", "vdd_gfx";
+};
+
+#include "sdm845-oneplus-iommu-dma.dtsi"
+
 &ufs_mem_hc {
 	status = "okay";
 
+	phys = <&ufs_mem_phy>;
 	reset-gpios = <&tlmm 150 GPIO_ACTIVE_LOW>;
+	interconnects = <&aggre1_noc MASTER_UFS_MEM 0 &mem_noc SLAVE_EBI1 0>,
+			<&gladiator_noc MASTER_APPSS_PROC 0 &config_noc SLAVE_UFS_MEM_CFG 0>;
+	interconnect-names = "ufs-ddr", "cpu-ufs";
+
+	/* The 17.2 4.19 table, with legacy src/dst IDs moved to interconnects. */
+	qcom,ufs-bus-bw,name = "ufshc_mem";
+	qcom,ufs-bus-bw,num-cases = <22>;
+	qcom,ufs-bus-bw,num-paths = <2>;
+	qcom,bus-vector-names = "MIN", "PWM_G1_L1", "PWM_G2_L1", "PWM_G3_L1",
+		"PWM_G4_L1", "PWM_G1_L2", "PWM_G2_L2", "PWM_G3_L2", "PWM_G4_L2",
+		"HS_RA_G1_L1", "HS_RA_G2_L1", "HS_RA_G3_L1", "HS_RA_G1_L2",
+		"HS_RA_G2_L2", "HS_RA_G3_L2", "HS_RB_G1_L1", "HS_RB_G2_L1",
+		"HS_RB_G3_L1", "HS_RB_G1_L2", "HS_RB_G2_L2", "HS_RB_G3_L2", "MAX";
+	qcom,ufs-bus-bw,vectors-KBps =
+		<0x0 0 0x0 0>,
+		<0x39a 0 0x3e8 0>, <0x734 0 0x3e8 0>, <0xe68 0 0x3e8 0>,
+		<0x1cd0 0 0x3e8 0>, <0x734 0 0x3e8 0>, <0xe68 0 0x3e8 0>,
+		<0x1cd0 0 0x3e8 0>, <0x39a0 0 0x3e8 0>,
+		<0x1f334 0 0x3e8 0>, <0x3e667 0 0x3e8 0>, <0x200000 0 0x19000 0>,
+		<0x3e667 0 0x3e8 0>, <0x7cccd 0 0x3e8 0>, <0x400000 0 0x32000 0>,
+		<0x247ae 0 0x3e8 0>, <0x48ccd 0 0x3e8 0>, <0x200000 0 0x19000 0>,
+		<0x48ccd 0 0x3e8 0>, <0x9199a 0 0x3e8 0>, <0x400000 0 0x32000 0x64000>,
+		<0x74a000 0 0x4b000 0>;
 
 	vcc-supply = <&vreg_l20a_2p95>;
 	vcc-max-microamp = <600000>;
+	vccq2-supply = <&vreg_s4a_1p8>;
+	vccq2-max-microamp = <600000>;
+	qcom,vddp-ref-clk-supply = <&vreg_l2a_1p2>;
+	qcom,vddp-ref-clk-max-microamp = <100>;
 };
 
 &ufs_mem_phy {
+	compatible = "qcom,ufs-phy-qmp-v3";
+	reg = <0 0x01d87000 0 0xda8>;
+	reg-names = "phy_mem";
+	#phy-cells = <0>;
+	lanes-per-direction = <2>;
+	clock-names = "ref_clk_src", "ref_clk", "ref_aux_clk";
+	clocks = <&rpmhcc RPMH_CXO_CLK>, <&gcc GCC_UFS_MEM_CLKREF_CLK>,
+		 <&gcc GCC_UFS_PHY_PHY_AUX_CLK>;
 	status = "okay";
 
 	vdda-phy-supply = <&vdda_ufs1_core>;
+	vdda-phy-max-microamp = <62900>;
 	vdda-pll-supply = <&vdda_ufs1_1p2>;
+	vdda-pll-max-microamp = <18300>;
+
+	/delete-node/ phy@1d87400;
+};
+
+/*
+ * PMI8998 Type-C / USB Power Delivery.  The 4.19 fajita board enabled the
+ * qpnp-pdphy and fed it from the SMB2 VBUS/VCONN regulators; the 5.15
+ * drivers keep the same hardware split, but the policy engine obtains
+ * charger/Type-C state through the SMB2 IIO channels instead of through
+ * power-supply properties.
+ *
+ * The SPMI pmic node uses #size-cells = <0>, so the pdphy reg is a single
+ * cell.  qpnp-pdphy.c only consumes the base address; the 0x100 length in
+ * the 4.19 description has no consumer on 5.15.
+ */
+&pmi8998_charger {
+	smb2_vconn: qcom,smb2-vconn {
+		regulator-name = "smb2-vconn";
+	};
+
+	smb2_vbus: qcom,smb2-vbus {
+		regulator-name = "smb2-vbus";
+	};
+};
+
+&pmi8998_lsid0 {
+	pmi8998_pdphy: qcom,usb-pdphy@1700 {
+		compatible = "qcom,qpnp-pdphy";
+		reg = <0x1700>;
+
+		vdd-pdphy-supply = <&vdda_qusb_hs0_3p1>;
+		vbus-supply = <&smb2_vbus>;
+		vconn-supply = <&smb2_vconn>;
+
+		interrupts = <0x2 0x17 0x0 IRQ_TYPE_EDGE_RISING>,
+			     <0x2 0x17 0x1 IRQ_TYPE_EDGE_RISING>,
+			     <0x2 0x17 0x2 IRQ_TYPE_EDGE_RISING>,
+			     <0x2 0x17 0x3 IRQ_TYPE_EDGE_RISING>,
+			     <0x2 0x17 0x4 IRQ_TYPE_EDGE_RISING>,
+			     <0x2 0x17 0x5 IRQ_TYPE_EDGE_RISING>,
+			     <0x2 0x17 0x6 IRQ_TYPE_EDGE_RISING>;
+		interrupt-names = "sig-tx", "sig-rx", "msg-tx", "msg-rx",
+				  "msg-tx-failed", "msg-tx-discarded",
+				  "msg-rx-discarded";
+
+		qcom,default-sink-caps = <5000 3000>, /* 5V @ 3A */
+					 <9000 3000>, /* 9V @ 3A */
+					 <12000 2250>; /* 12V @ 2.25A */
+
+		/*
+		 * The 5.15 policy engine reads charger/Type-C state through the
+		 * SMB2 IIO provider using these names (usbpd_iio_channel_map[]).
+		 */
+		io-channels = <&pmi8998_charger PSY_IIO_PD_ACTIVE>,
+			      <&pmi8998_charger PSY_IIO_TYPEC_CC_ORIENTATION>,
+			      <&pmi8998_charger PSY_IIO_CONNECTOR_TYPE>,
+			      <&pmi8998_charger PSY_IIO_TYPEC_POWER_ROLE>,
+			      <&pmi8998_charger PSY_IIO_PD_USB_SUSPEND_SUPPORTED>,
+			      <&pmi8998_charger PSY_IIO_TYPEC_SRC_RP>,
+			      <&pmi8998_charger PSY_IIO_PD_IN_HARD_RESET>,
+			      <&pmi8998_charger PSY_IIO_PD_CURRENT_MAX>,
+			      <&pmi8998_charger PSY_IIO_PR_SWAP>,
+			      <&pmi8998_charger PSY_IIO_PD_VOLTAGE_MIN>,
+			      <&pmi8998_charger PSY_IIO_PD_VOLTAGE_MAX>,
+			      <&pmi8998_charger PSY_IIO_USB_REAL_TYPE>,
+			      <&pmi8998_charger PSY_IIO_TYPEC_MODE>,
+			      <&pmi8998_charger PSY_IIO_PE_START>;
+		io-channel-names = "pd_active", "typec_cc_orientation",
+				   "connector_type", "typec_power_role",
+				   "pd_usb_suspend_supported", "typec_src_rp",
+				   "pd_in_hard_reset", "pr_current_max",
+				   "pr_swap", "pd_voltage_min", "pd_voltage_max",
+				   "real_type", "typec_mode", "pe_start";
+	};
 };
 
 &usb_1 {
@@ -560,6 +1039,9 @@
 	 * USB2.
 	 */
 	qcom,select-utmi-as-pipe-clk;
+
+	/* Type-C role/VBUS events come from the PMI8998 PD PHY. */
+	extcon = <&pmi8998_pdphy>, <&pmi8998_pdphy>;
 };
 
 &usb_1_dwc3 {
@@ -592,10 +1074,89 @@
 &tlmm {
 	gpio-reserved-ranges = <0 4>, <81 4>;
 
-	tri_state_key_default: tri_state_key_default {
+	/*
+	 * Alert slider pins, from the SDM845 4.19 fajita/enchilada board
+	 * description (gpio24/52/126).  The earlier speculative node used
+	 * unrelated pins and was never referenced.
+	 */
+	tri_state_key_active: tri_state_key_active {
 		mux {
-			pins = "gpio40", "gpio42", "gpio26";
+			pins = "gpio24", "gpio52", "gpio126";
 			function = "gpio";
+		};
+
+		config {
+			pins = "gpio24", "gpio52", "gpio126";
+			drive-strength = <2>;
+			bias-disable;
+		};
+	};
+
+	tri_state_key_suspend: tri_state_key_suspend {
+		mux {
+			pins = "gpio24", "gpio52", "gpio126";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio24", "gpio52", "gpio126";
+			drive-strength = <2>;
+			bias-disable;
+		};
+	};
+
+	/*
+	 * NXP PN553 NCI controller on QUPv3 SE3.  GPIO63 is the NFCC read
+	 * interrupt, GPIO12 the VEN line and GPIO62 the firmware-download
+	 * line, all from the 4.19 board description.
+	 */
+	nfc_int_active: nfc-int-active {
+		mux {
+			pins = "gpio63";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio63";
+			drive-strength = <2>;
+			bias-pull-up;
+		};
+	};
+
+	nfc_int_suspend: nfc-int-suspend {
+		mux {
+			pins = "gpio63";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio63";
+			drive-strength = <2>;
+			bias-pull-up;
+		};
+	};
+
+	nfc_enable_active: nfc-enable-active {
+		mux {
+			pins = "gpio12", "gpio62", "gpio116";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio12", "gpio62", "gpio116";
+			drive-strength = <2>;
+			bias-pull-up;
+		};
+	};
+
+	nfc_enable_suspend: nfc-enable-suspend {
+		mux {
+			pins = "gpio12", "gpio62", "gpio116";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio12", "gpio62", "gpio116";
 			drive-strength = <2>;
 			bias-disable;
 		};
@@ -607,6 +1168,123 @@
 			function = "gpio";
 			drive-strength = <16>;
 			bias-pull-up;
+		};
+	};
+
+	/*
+	 * In-display fingerprint sensor pin states, from the SDM845 4.19
+	 * fajita board description.  fingerprint_detect reads the ID strap on
+	 * gpio91; the goodix/silead sensors use reset gpio35, IRQ gpio121 and
+	 * the goodix enable gpio80.
+	 */
+	fp_id0_up: fp_id0_up {
+		mux {
+			pins = "gpio91";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio91";
+			drive-strength = <2>;
+			bias-pull-up;
+			input-enable;
+		};
+	};
+
+	fp_id0_down: fp_id0_down {
+		mux {
+			pins = "gpio91";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio91";
+			drive-strength = <2>;
+			bias-disable;
+			input-enable;
+		};
+	};
+
+	fp_enable_init: fp_enable_init {
+		mux {
+			pins = "gpio80";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio80";
+			drive-strength = <8>;
+			bias-pull-up;
+			output-high;
+		};
+	};
+
+	fp_disable_init: fp_disable_init {
+		mux {
+			pins = "gpio80";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio80";
+			drive-strength = <8>;
+			bias-pull-up;
+			output-low;
+		};
+	};
+
+	fp_irq_init: fp_irq_init {
+		mux {
+			pins = "gpio121";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio121";
+			drive-strength = <2>;
+			bias-disable;
+			input-enable;
+		};
+	};
+
+	fp_reset_init: fp_reset_init {
+		mux {
+			pins = "gpio35";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio35";
+			drive-strength = <8>;
+			bias-pull-up;
+		};
+	};
+
+	fp_reset_high: fp_reset_high {
+		mux {
+			pins = "gpio35";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio35";
+			drive-strength = <8>;
+			bias-pull-up;
+			output-high;
+		};
+	};
+
+	fp_reset_low: fp_reset_low {
+		mux {
+			pins = "gpio35";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio35";
+			drive-strength = <8>;
+			bias-pull-up;
+			output-low;
 		};
 	};
 
@@ -640,12 +1318,174 @@
 	};
 };
 
-&wifi {
-	status = "okay";
-	vdd-0.8-cx-mx-supply = <&vreg_l5a_0p8>;
-	vdd-1.8-xo-supply = <&vreg_l7a_1p8>;
-	vdd-1.3-rfa-supply = <&vreg_l17a_1p3>;
-	vdd-3.3-ch0-supply = <&vreg_l25a_3p3>;
+&soc {
+	secure-buffer {
+		compatible = "qcom,secure-buffer";
+	};
+};
 
-	qcom,snoc-host-cap-8bit-quirk;
+&eud {
+	status = "okay";
+	vdda33-supply = <&vreg_l24a_3p075>;
+};
+
+&pmi8998_flash {
+	status = "okay";
+};
+
+/*
+ * The 4.19 OnePlus board replaced the base "qcom,haptics" binding with
+ * the downstream "qcom,qpnp-haptics" driver and added its own LRA
+ * tuning.  The 5.15 tree only carries qti-haptics (the base binding), so
+ * enable that driver; fajita.dts maps the board's voltage and play rate to
+ * the base binding, while downstream waveform tuning remains a runtime item.
+ */
+&pmi8998_haptics {
+	status = "okay";
+};
+
+/*
+ * WLAN.  SDM845 integrates the WCN3990 (adrastea) behind the SNOC path.
+ * The generic "qcom,wcn3990-wifi" node in sdm845.dtsi binds the upstream
+ * ath10k SNOC driver, which does not speak the firmware interface the
+ * Qualcomm WLAN host driver uses, so this board describes the same
+ * hardware with the "qcom,icnss" binding that icnss2 and qcacld-3.0
+ * expect.  Register, CE interrupt and IOMMU resources follow the 4.19
+ * SDM845 description; the rails and their values are the fajita board
+ * configuration.
+ */
+&soc {
+	qcom,rmtfs_sharedmem@f5b01000 {
+		compatible = "qcom,sharedmem-uio";
+		reg = <0 0xf5b01000 0 0x200000>;
+		reg-names = "rmtfs";
+		qcom,client-id = <1>;
+	};
+
+	qcom,icnss@18800000 {
+		compatible = "qcom,icnss";
+		qcom,wlan;
+		reg = <0 0x18800000 0 0x800000>,
+		      <0 0xb0000000 0 0x10000>;
+		reg-names = "membase", "smmu_iova_ipa";
+		iommus = <&apps_smmu 0x0040 0x1>;
+		interrupts = <GIC_SPI 414 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI 415 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI 416 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI 417 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI 418 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI 419 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI 420 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI 421 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI 422 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI 423 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI 424 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI 425 IRQ_TYPE_LEVEL_HIGH>;
+		clocks = <&rpmhcc RPMH_RF_CLK2>;
+		clock-names = "cxo_ref_clk_pin";
+		qcom,iommu-dma-addr-pool = <0 0xa0000000 0 0x10000000>;
+		qcom,iommu-dma = "bypass";
+		qcom,iommu-faults = "stall-disable", "non-fatal";
+		qcom,wlan-msa-memory = <0x100000>;
+
+		vdd-cx-mx-supply = <&vreg_l5a_0p8>;
+		vdd-1.8-xo-supply = <&vreg_l7a_1p8>;
+		vdd-1.3-rfa-supply = <&vreg_l17a_1p3>;
+		vdd-3.3-ch0-supply = <&vreg_l25a_3p3>;
+		qcom,vdd-cx-mx-config = <800000 800000>;
+		qcom,vdd-3.3-ch0-config = <3104000 3312000>;
+
+		qcom,smp2p_map_wlan_1_in {
+			interrupts-extended = <&smp2p_wlan_1_in 0 IRQ_TYPE_LEVEL_HIGH>,
+					      <&smp2p_wlan_1_in 1 IRQ_TYPE_LEVEL_HIGH>;
+			interrupt-names = "qcom,smp2p-force-fatal-error",
+					  "qcom,smp2p-early-crash-ind";
+		};
+	};
+};
+
+/* The board uses icnss2, not the upstream ath10k SNOC binding. */
+&wifi {
+	status = "disabled";
+};
+
+/*
+ * OnePlus alert-slider (tri-state key), from the SDM845 4.19
+ * fajita/enchilada board description.  The three GPIOs select
+ * mute / do-not-disturb / normal and are exported via extcon.
+ */
+&soc {
+	tri_state_key {
+		compatible = "oneplus,tri-state-key";
+		status = "okay";
+		interrupt-parent = <&tlmm>;
+		tristate,gpio_key1 = <&tlmm 24 0x00>;
+		tristate,gpio_key2 = <&tlmm 52 0x00>;
+		tristate,gpio_key3 = <&tlmm 126 0x00>;
+		pinctrl-names = "pmx_tri_state_key_active",
+			"pmx_tri_state_key_suspend";
+		pinctrl-0 = <&tri_state_key_active>;
+		pinctrl-1 = <&tri_state_key_suspend>;
+	};
+};
+
+/*
+ * The current-sense reference of the big-cluster LMH block is supplied by
+ * PM8998 LDO1.  The 4.19 description points it at the always-on mode of that
+ * LDO (pm8998_l1_ao, 880 mV); the 5.15 RPMh regulator driver exposes the same
+ * rail as ldo1, which this board sets to 880 mV.  Keep the property in the
+ * board file because the shared SoC dtsi cannot reference a board regulator.
+ */
+&lmh_dcvs1 {
+	isens_vref_0p8-supply = <&vreg_l1a_0p875>;
+	isens-vref-0p8-settings = <880000 880000 20000>;
+};
+
+/ {
+	firmware {
+		android {
+			compatible = "android,firmware";
+			/* Use the ramdisk fstab for first-stage mounts. */
+			boot_devices = "soc/1d84000.ufshc";
+
+			/* Plain avb fstab flags take this list from DT. */
+			vbmeta {
+				compatible = "android,vbmeta";
+				parts = "vbmeta,boot,system,vendor,dtbo";
+			};
+		};
+	};
+};
+
+#include "sdm845-oneplus-qseecom-heaps.dtsi"
+#include "sdm845-oneplus-audio.dtsi"
+#include "sdm845-oneplus-camera.dtsi"
+
+&i2c4 {
+	compatible = "qcom,i2c-geni";
+	clock-names = "se-clk";
+};
+
+&i2c12 {
+	compatible = "qcom,i2c-geni";
+};
+
+/* AMOLED panels on OnePlus 6/6T do not use PMI8998 LAB/IBB rails. */
+&labibb {
+	status = "disabled";
+};
+
+&pmi8998_charger {
+	qcom,dc-icl-ua = <1200000>;
+	qcom,fcc-max-ua = <500000>;
+	qcom,usb-icl-ua = <1800000>;
+	qcom,fv-max-uv = <4365000>;
+};
+
+&pmi8998_fg {
+	qcom,fg-force-load-profile;
+	oem,use_external_fg;
+	qcom,fg-rsense-sel = <0>;
+	qcom,fg-sys-term-current = <180>;
+	qcom,fg-chg-term-current = <165>;
 };

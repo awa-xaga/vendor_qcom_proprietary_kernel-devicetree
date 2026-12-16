@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: GPL-2.0-only
+
+&qseecom {
+	memory-region = <&qseecom_mem>;
+};
+
+&{/qcom,dma-heaps} {
+	/* Use the same coherent pool as the QSEECOM driver, not a second allocator. */
+	qseecom-heap {
+		qcom,dma-heap-name = "qcom,qseecom";
+		qcom,dma-heap-type = <2>; /* HEAP_TYPE_CMA, with a no-map coherent pool */
+		qcom,uncached-heap;
+		memory-region = <&qseecom_mem>;
+	};
+
+	qseecom-ta-heap {
+		qcom,dma-heap-name = "qcom,qseecom-ta";
+		qcom,dma-heap-type = <2>; /* HEAP_TYPE_CMA */
+		qcom,uncached-heap;
+		memory-region = <&qseecom_ta_mem>;
+	};
+};
