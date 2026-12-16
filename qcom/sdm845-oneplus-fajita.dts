@@ -10,6 +10,16 @@
 / {
 	model = "OnePlus 6T";
 	compatible = "oneplus,fajita", "qcom,sdm845";
+
+	/*
+	 * Qualcomm Android boot identifies the SoC before applying a DTBO
+	 * overlay. Carry the PVT v2.1 board identity in the appended DTB
+	 * itself so this image does not rely on a separate DTBO.
+	 */
+	qcom,msm-id = <0x141 0x20001>;
+	qcom,board-id = <8 0 18801 41>;
+	oem,project-id = <18801>;
+	oem,hw-id = <41>;
 };
 
 &display_panel {
@@ -20,4 +30,93 @@
 
 &rmi4_f12 {
 	touchscreen-y-mm = <148>;
+};
+
+/*
+ * Downstream SDE/DSI display description, adapted from the SDM845 4.19
+ * OnePlus display tree for the msm-5.15 display driver.  It disables the
+ * upstream DPU display nodes and owns the mdss register window.
+ */
+#include "sdm845-oneplus-display.dtsi"
+
+/* Fajita's 4.19 LRA calibration, mapped to the 5.15 qti-haptics binding. */
+&pmi8998_haptics {
+	qcom,vmax-mv = <2088>;
+	qcom,play-rate-us = <4255>;
+};
+
+&pmi8998_fg {
+	qcom,battery-data = <&mtp_batterydata>;
+};
+
+/*
+ * OnePlus 6T battery profile.  qpnp-fg-gen3.c locates this node with
+ * of_find_node_by_name(), so the node is declared after the SoC nodes and
+ * carries the same name as the 4.19 mtp_batterydata node.
+ */
+/ {
+	mtp_batterydata: qcom,battery-data {
+		qcom,batt-id-range-pct = <15>;
+
+		#include "OP-batterydata-3700mah.dtsi"
+	};
+};
+
+/*
+ * In-display fingerprint sensor description, ported from the SDM845 4.19
+ * fajita.dtsi.  The two panels shipped on fajita are distinguished by the
+ * single ID strap on gpio91 that fingerprint_detect reads at load time:
+ * the strap held high (id0 set) reports project version 0x03, which the
+ * board then pairs with the goodix GSL9508 sensor, otherwise the silead
+ * GSL7000 is used.  All four drivers are built as modules and probe off
+ * the same reset (gpio35) and IRQ (gpio121) lines; fingerprint_detect's
+ * fp_version export gates the sensor probes so only one binds.
+ */
+/ {
+	fingerprint_detect: fingerprint_detect {
+		compatible = "oneplus,fpdetect";
+		fp-gpio-id0 = <&tlmm 91 0>;
+		pinctrl-names = "fp_id_up", "fp_id_down";
+		pinctrl-0 = <&fp_id0_up>;
+		pinctrl-1 = <&fp_id0_down>;
+		oem,fajta;
+	};
+
+	fpc_fpc1020: fpc_fpc1020 {
+		compatible = "fpc,fpc1020";
+		interrupt-parent = <&tlmm>;
+		fpc,irq-gpio = <&tlmm 121 0>;
+		fpc,reset-gpio = <&tlmm 35 0>;
+		pinctrl-names = "fp_reset_high", "fp_reset_low";
+		pinctrl-0 = <&fp_reset_high>;
+		pinctrl-1 = <&fp_reset_low>;
+	};
+
+	goodix_fp: goodix_fp {
+		compatible = "goodix,fingerprint";
+		interrupt-parent = <&tlmm>;
+		vdd-3v2-supply = <&vreg_l22a_2p864>;
+		vdd-voltage = <3200000 3200000>;
+		vdd-current = <50000>;
+		fp-gpio-irq = <&tlmm 121 0x00>;
+		fp-gpio-reset = <&tlmm 35 0x00>;
+		fp-gpio-enable = <&tlmm 80 0x00>;
+		pinctrl-names = "fp_en_init", "fp_dis_init";
+		pinctrl-0 = <&fp_enable_init>, <&fp_irq_init>;
+		pinctrl-1 = <&fp_disable_init>;
+		oem,fajta;
+		status = "okay";
+	};
+
+	silead_fp: silead_fp {
+		compatible = "sil,fingerprint";
+		interrupt-parent = <&tlmm>;
+		avdd-supply = <&vreg_l22a_2p864>;
+		irq-gpios = <&tlmm 121 0x00>;
+		rst-gpios = <&tlmm 35 0x00>;
+		pinctrl-names = "fp_en_init";
+		pinctrl-0 = <&fp_reset_init>, <&fp_irq_init>;
+		oem,fajta;
+		status = "okay";
+	};
 };

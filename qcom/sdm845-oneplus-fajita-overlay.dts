@@ -1,0 +1,43 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * SDM845 OnePlus 6T (fajita) DTBO overlay.
+ *
+ * The 5.15 port keeps the complete fajita board description in
+ * sdm845-oneplus-fajita.dtb, which is appended to the boot image as the base
+ * DTB.  Qualcomm Android boot still expects the board-variant selector and
+ * the final board identity in the separate dtbo partition, so this overlay
+ * carries the fajita PVT v2.1 msm-id/board-id and the production model name.
+ *
+ * The identifier values come from the SDM845 4.19 OnePlus baseline
+ * (arch/arm64/boot/dts/qcom/fajita-pvt-v2.1-overlay.dts):
+ *   qcom,msm-id   = <321 0x20001>
+ *   qcom,board-id = <8 0 18801 41>
+ *
+ * Other production variants (DVT, EVT, T0, MP spec, ...) use different final
+ * board-id cells; they require their own overlay, not a different hardware
+ * description in the base DTB.
+ */
+
+/dts-v1/;
+/plugin/;
+
+/ {
+	model = "OnePlus 6T";
+	compatible = "qcom,sdm845-mtp", "qcom,sdm845", "qcom,mtp";
+	/* The bootloader matches the entry before applying its fragments. */
+	qcom,msm-id = <0x141 0x20001>;
+	qcom,board-id = <8 0 18801 41>;
+	oem,project-id = <18801>;
+	oem,hw-id = <41>;
+
+	fragment@0 {
+		target-path = "/";
+		__overlay__ {
+			qcom,msm-id = <0x141 0x20001>;
+			qcom,board-id = <8 0 18801 41>;
+			oem,project-id = <18801>;
+			oem,hw-id = <41>;
+			model = "OnePlus 6T (fajita)";
+		};
+	};
+};
