@@ -622,7 +622,7 @@
 &gpu {
 	zap-shader {
 		memory-region = <&gpu_mem>;
-		firmware-name = "qcom/sdm845/oneplus6/a630_zap.mbn";
+		firmware-name = "a630_zap.mdt";
 	};
 };
 
