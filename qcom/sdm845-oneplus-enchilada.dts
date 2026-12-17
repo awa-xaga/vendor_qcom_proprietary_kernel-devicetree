@@ -10,10 +10,92 @@
 / {
 	model = "OnePlus 6";
 	compatible = "oneplus,enchilada", "qcom,sdm845";
+
+	/*
+	 * Qualcomm Android boot identifies the SoC before applying a DTBO
+	 * overlay. Carry the PVT v2.1 board identity in the appended DTB
+	 * itself so this image does not rely on a separate DTBO.
+	 */
+	qcom,msm-id = <0x141 0x20001>;
+	qcom,board-id = <8 0 17819 22>;
+	oem,project-id = <17819>;
+	oem,hw-id = <22>;
 };
 
 &display_panel {
 	status = "okay";
 
 	compatible = "samsung,sofef00";
+};
+
+/*
+ * Downstream SDE/DSI display description, adapted from the SDM845 4.19
+ * OnePlus display tree for the msm-5.15 display driver.
+ */
+#include "sdm845-oneplus-display.dtsi"
+#include "sdm845-oneplus-enchilada-display.dtsi"
+
+&sound {
+	model = "OnePlus 6";
+};
+
+/* Enchilada's 4.19 LRA calibration, mapped to the 5.15 qti-haptics binding. */
+&pmi8998_haptics {
+	qcom,vmax-mv = <2088>;
+	qcom,play-rate-us = <4255>;
+};
+
+&pmi8998_fg {
+	qcom,battery-data = <&mtp_batterydata>;
+};
+
+/*
+ * OnePlus 6 battery profile (3300 mAh).
+ */
+/ {
+	mtp_batterydata: qcom,battery-data {
+		qcom,batt-id-range-pct = <15>;
+
+		#include "OP-batterydata-3300mah.dtsi"
+	};
+};
+
+/*
+ * Rear capacitive fingerprint sensor description, ported from the SDM845
+ * 4.19 enchilada.dtsi.
+ */
+/ {
+	fingerprint_detect: fingerprint_detect {
+		compatible = "oneplus,fpdetect";
+		fp-gpio-id0 = <&tlmm 91 0>;
+		fp-gpio-id1 = <&tlmm 92 0>;
+		fp-gpio-id2 = <&tlmm 95 0>;
+		pinctrl-names = "fp_id_up", "fp_id_down";
+		pinctrl-0 = <&fp_id0_up>;
+		pinctrl-1 = <&fp_id0_down>;
+		oem,enchilada;
+	};
+
+	fpc_fpc1020: fpc_fpc1020 {
+		compatible = "fpc,fpc1020";
+		interrupt-parent = <&tlmm>;
+		fpc,irq-gpio = <&tlmm 121 0>;
+		fpc,reset-gpio = <&tlmm 35 0>;
+		pinctrl-names = "fp_reset_high", "fp_reset_low";
+		pinctrl-0 = <&fp_reset_high>;
+		pinctrl-1 = <&fp_reset_low>;
+	};
+
+	goodix_fp: goodix_fp {
+		compatible = "goodix,fingerprint";
+		interrupt-parent = <&tlmm>;
+		fp-gpio-irq = <&tlmm 121 0x00>;
+		fp-gpio-reset = <&tlmm 35 0x00>;
+		fp-gpio-enable = <&tlmm 80 0x00>;
+		pinctrl-names = "fp_en_init", "fp_dis_init";
+		pinctrl-0 = <&fp_enable_init>, <&fp_irq_init>;
+		pinctrl-1 = <&fp_disable_init>;
+		oem,enchilada;
+		status = "okay";
+	};
 };
