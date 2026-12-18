@@ -198,18 +198,7 @@
 };
 
 /*
- * Board speaker amplifier: NXP TFA9894 on QUPv3 SE4 I2C, reset on tlmm 69.
- * The NXP TFA98xx driver (sound/soc/codecs/tfa9874) probes this node and
- * exposes its DAI as index 0; the sound card below connects it to the
- * quaternary MI2S backend, matching the 4.19 board description.
+ * The board speaker amplifier differs between enchilada (MAX98927) and
+ * fajita (TFA9894), so each board describes its own speaker_amp node on
+ * QUPv3 SE4 I2C.
  */
-&i2c4 {
-	status = "okay";
-
-	speaker_amp: speaker-amp@34 {
-		compatible = "nxp,tfa9894";
-		reg = <0x34>;
-		reset-gpio = <&tlmm 69 0>;
-		#sound-dai-cells = <0>;
-	};
-};

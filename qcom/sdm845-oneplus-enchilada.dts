@@ -99,3 +99,14 @@
 		status = "okay";
 	};
 };
+
+&i2c4 {
+	status = "okay";
+
+	speaker_amp: speaker-amp@3a {
+		compatible = "maxim,max98927";
+		reg = <0x3a>;
+		reset-gpios = <&tlmm 69 GPIO_ACTIVE_LOW>;
+		#sound-dai-cells = <0>;
+	};
+};
