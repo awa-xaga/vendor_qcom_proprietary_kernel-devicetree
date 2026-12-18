@@ -1179,11 +1179,25 @@
 	};
 
 	/*
-	 * In-display fingerprint sensor pin states, from the SDM845 4.19
-	 * fajita board description.  fingerprint_detect reads the ID strap on
-	 * gpio91; the goodix/silead sensors use reset gpio35, IRQ gpio121 and
-	 * the goodix enable gpio80.
+	 * Fingerprint sensor pin states, from the SDM845 4.19 enchilada and
+	 * fajita board descriptions.  fingerprint_detect reads the ID straps
+	 * on gpio91, gpio92 and gpio95; the goodix/silead sensors use reset
+	 * gpio35, IRQ gpio121 and the goodix enable gpio80.
 	 */
+	fp_id_init: fp_id_init {
+		mux {
+			pins = "gpio21";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio21";
+			drive-strength = <8>;
+			bias-pull-up;
+			output-high;
+		};
+	};
+
 	fp_id0_up: fp_id0_up {
 		mux {
 			pins = "gpio91";
@@ -1206,6 +1220,62 @@
 
 		config {
 			pins = "gpio91";
+			drive-strength = <2>;
+			bias-disable;
+			input-enable;
+		};
+	};
+
+	fp_id1_up: fp_id1_up {
+		mux {
+			pins = "gpio92";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio92";
+			drive-strength = <2>;
+			bias-pull-up;
+			input-enable;
+		};
+	};
+
+	fp_id1_down: fp_id1_down {
+		mux {
+			pins = "gpio92";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio92";
+			drive-strength = <2>;
+			bias-disable;
+			input-enable;
+		};
+	};
+
+	fp_id2_up: fp_id2_up {
+		mux {
+			pins = "gpio95";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio95";
+			drive-strength = <2>;
+			bias-pull-up;
+			input-enable;
+		};
+	};
+
+	fp_id2_down: fp_id2_down {
+		mux {
+			pins = "gpio95";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio95";
 			drive-strength = <2>;
 			bias-disable;
 			input-enable;

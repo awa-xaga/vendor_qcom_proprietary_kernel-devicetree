@@ -64,15 +64,16 @@
  * Rear capacitive fingerprint sensor description, ported from the SDM845
  * 4.19 enchilada.dtsi.
  */
-/ {
+&soc {
 	fingerprint_detect: fingerprint_detect {
 		compatible = "oneplus,fpdetect";
 		fp-gpio-id0 = <&tlmm 91 0>;
 		fp-gpio-id1 = <&tlmm 92 0>;
 		fp-gpio-id2 = <&tlmm 95 0>;
-		pinctrl-names = "fp_id_up", "fp_id_down";
-		pinctrl-0 = <&fp_id0_up>;
-		pinctrl-1 = <&fp_id0_down>;
+		pinctrl-names = "fp_id_init", "fp_id_up", "fp_id_down";
+		pinctrl-0 = <&fp_id_init>;
+		pinctrl-1 = <&fp_id0_up &fp_id1_up &fp_id2_up>;
+		pinctrl-2 = <&fp_id0_down &fp_id1_down &fp_id2_down>;
 		oem,enchilada;
 	};
 
