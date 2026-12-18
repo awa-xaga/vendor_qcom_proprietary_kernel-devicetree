@@ -1391,7 +1391,7 @@
 		clocks = <&rpmhcc RPMH_RF_CLK2>;
 		clock-names = "cxo_ref_clk_pin";
 		qcom,iommu-dma-addr-pool = <0 0xa0000000 0 0x10000000>;
-		qcom,iommu-dma = "bypass";
+		qcom,iommu-dma = "fastmap";
 		qcom,iommu-faults = "stall-disable", "non-fatal";
 		qcom,wlan-msa-memory = <0x100000>;
 
