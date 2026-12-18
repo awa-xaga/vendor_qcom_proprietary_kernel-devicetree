@@ -38,7 +38,7 @@
 
 &sound {
 	compatible = "qcom,sdm845-sndcard";
-	model = "OnePlus 6T";
+	model = "sdm845-tavil-hdk-snd-card";
 
 	audio-routing =
 		"RX_BIAS", "MCLK",

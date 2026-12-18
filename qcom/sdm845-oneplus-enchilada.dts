@@ -36,7 +36,7 @@
 #include "sdm845-oneplus-enchilada-display.dtsi"
 
 &sound {
-	model = "OnePlus 6";
+	model = "sdm845-tavil-hdk-snd-card";
 };
 
 /* Enchilada's 4.19 LRA calibration, mapped to the 5.15 qti-haptics binding. */
