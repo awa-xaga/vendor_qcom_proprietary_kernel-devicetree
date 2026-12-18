@@ -46,6 +46,22 @@
 	dai@3 {
 		reg = <3>;
 	};
+
+	dai@4 {
+		reg = <4>;
+	};
+
+	dai@5 {
+		reg = <5>;
+	};
+
+	dai@6 {
+		reg = <6>;
+	};
+
+	dai@7 {
+		reg = <7>;
+	};
 };
 
 &sound {
@@ -74,9 +90,13 @@
 		"MM_DL2", "MultiMedia2 Playback",
 		"MM_DL3", "MultiMedia3 Playback",
 		"MM_DL4", "MultiMedia4 Playback",
+		"MM_DL5", "MultiMedia5 Playback",
+		"MM_DL8", "MultiMedia8 Playback",
 		"MultiMedia1 Capture", "MM_UL1",
 		"MultiMedia2 Capture", "MM_UL2",
-		"MultiMedia3 Capture", "MM_UL3";
+		"MultiMedia3 Capture", "MM_UL3",
+		"MultiMedia5 Capture", "MM_UL5",
+		"MultiMedia8 Capture", "MM_UL8";
 
 	mm1-dai-link {
 		link-name = "MultiMedia1";
@@ -107,6 +127,24 @@
 
 		cpu {
 			sound-dai = <&q6asmdai MSM_FRONTEND_DAI_MULTIMEDIA4>;
+		};
+	};
+
+	mm5-dai-link {
+		link-name = "LowLatency";
+		qcom,pcm-id = <13>;
+
+		cpu {
+			sound-dai = <&q6asmdai MSM_FRONTEND_DAI_MULTIMEDIA5>;
+		};
+	};
+
+	mm8-dai-link {
+		link-name = "ULL";
+		qcom,pcm-id = <17>;
+
+		cpu {
+			sound-dai = <&q6asmdai MSM_FRONTEND_DAI_MULTIMEDIA8>;
 		};
 	};
 
