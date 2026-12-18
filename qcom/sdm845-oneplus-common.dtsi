@@ -897,6 +897,11 @@
 	power-domain-names = "vdd_cx";
 };
 
+&videocc {
+	power-domains = <&rpmhpd SDM845_CX>;
+	power-domain-names = "vdd_cx";
+};
+
 &gpucc {
 	power-domains = <&rpmhpd SDM845_CX>, <&rpmhpd SDM845_MX>,
 			<&rpmhpd SDM845_GFX>;
