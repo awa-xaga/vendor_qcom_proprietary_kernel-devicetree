@@ -11,6 +11,12 @@
 
 #include "sdm845-audio.dtsi"
 
+&adsp_pas {
+	glink-edge {
+		mbox-names = "adsp_smem";
+	};
+};
+
 &snd_934x {
 	qcom,msm-mbhc-hphl-swh = <1>;
 	qcom,msm-mbhc-gnd-swh = <1>;
