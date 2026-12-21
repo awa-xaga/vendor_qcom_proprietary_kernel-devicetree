@@ -935,6 +935,11 @@
 	power-domain-names = "vdd_cx";
 };
 
+&clock_camcc {
+	power-domains = <&rpmhpd SDM845_CX>, <&rpmhpd SDM845_MX>;
+	power-domain-names = "vdd_cx", "vdd_mx";
+};
+
 &videocc {
 	power-domains = <&rpmhpd SDM845_CX>;
 	power-domain-names = "vdd_cx";
