@@ -62,6 +62,13 @@
 	qcom,dma-heaps {
 		compatible = "qcom,dma-heaps";
 		qcom,legacy-ion-heaps;
+
+		/* Legacy ION heap 22 (ION_ADSP_HEAP_ID), backed by fastrpc_mem. */
+		adsp-heap {
+			qcom,dma-heap-name = "qcom,adsp";
+			qcom,dma-heap-type = <2>; /* HEAP_TYPE_CMA */
+			memory-region = <&fastrpc_mem>;
+		};
 	};
 
 	/*
