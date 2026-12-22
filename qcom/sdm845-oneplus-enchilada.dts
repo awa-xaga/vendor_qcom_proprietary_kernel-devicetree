@@ -49,6 +49,11 @@
 	qcom,battery-data = <&mtp_batterydata>;
 };
 
+/* Enchilada uses TLMM GPIO 34 for the NFCC firmware-download line. */
+&nq {
+	qcom,nq-firm = <&tlmm 34 0x00>;
+};
+
 /*
  * OnePlus 6 battery profile (3300 mAh).
  */
