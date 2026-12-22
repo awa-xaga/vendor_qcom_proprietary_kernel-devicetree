@@ -4540,9 +4540,16 @@
 				 <&gcc GCC_DDRSS_GPU_AXI_CLK>,
 				 <&gcc GCC_GPU_MEMNOC_GFX_CLK>,
 				 <&gpucc GPU_CC_CX_GMU_CLK>,
-				 <&gcc GCC_GPU_CFG_AHB_CLK>;
+				 <&gcc GCC_GPU_CFG_AHB_CLK>,
+				 <&gcc GCC_GPU_MEMNOC_GFX_CLK>,
+				 <&gcc GCC_GPU_SNOC_DVM_GFX_CLK>,
+				 <&gcc GCC_GPU_CFG_AHB_CLK>,
+				 <&gpucc GPU_CC_CX_GMU_CLK>;
 			clock-names = "core_clk", "rbbmtimer_clk", "mem_clk",
-				      "mem_iface_clk", "gmu_clk", "ahb_clk";
+				      "mem_iface_clk", "gmu_clk", "ahb_clk",
+				      "gcc_gpu_memnoc_gfx",
+				      "gcc_gpu_snoc_dvm_gfx",
+				      "gcc_gpu_ahb", "gpu_cc_cx_gmu";
 
 			qcom,isense-clk-on-level = <1>;
 
@@ -4743,7 +4750,7 @@
 			gfx3d_secure: gfx3d_secure {
 				compatible = "qcom,smmu-kgsl-cb";
 				label = "gfx3d_secure";
-				iommus = <&adreno_smmu 2>, <&adreno_smmu 1>;
+				iommus = <&adreno_smmu 2>;
 				qcom,iommu-dma = "disabled";
 			};
 		};
