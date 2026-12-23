@@ -12,7 +12,7 @@
 /plugin/;
 
 / {
-	model = "OnePlus 6";
+	model = "OnePlus 6 (enchilada)";
 	compatible = "qcom,sdm845-mtp", "qcom,sdm845", "qcom,mtp";
 	qcom,msm-id = <0x141 0x20001>;
 	qcom,board-id = <8 0 17819 22>;
@@ -20,13 +20,9 @@
 	oem,hw-id = <22>;
 
 	fragment@0 {
-		target-path = "/";
+		target = <&soc>;
 		__overlay__ {
-			qcom,msm-id = <0x141 0x20001>;
-			qcom,board-id = <8 0 17819 22>;
-			oem,project-id = <17819>;
-			oem,hw-id = <22>;
-			model = "OnePlus 6 (enchilada)";
+			oneplus,dtbo-overlay;
 		};
 	};
 };
