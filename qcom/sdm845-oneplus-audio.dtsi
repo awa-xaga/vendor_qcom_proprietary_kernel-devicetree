@@ -31,8 +31,9 @@
 	qcom,hph-gpio-en1 = <&tavil_hph_en1>;
 	qcom,tavil-mclk-clk-freq = <9600000>;
 
-	asoc-codec = <&stub_codec>, <&wcd9340>;
-	asoc-codec-names = "msm-stub-codec.1", "tavil_codec";
+	asoc-codec = <&stub_codec>, <&wcd9340>, <&btfmslim_codec>;
+	asoc-codec-names = "msm-stub-codec.1", "tavil_codec",
+			"btfmslim_slave";
 
 	qcom,msm_audio_ssr_devs = <&audio_apr>, <&q6core>, <&wcd9340>;
 	qcom,wsa-max-devs = <0>;
